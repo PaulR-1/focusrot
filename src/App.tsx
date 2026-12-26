@@ -5,10 +5,12 @@ import Calibration from "./screens/Calibration";
 import DemoStage from "./screens/DemoStage";
 import FaceSquare from "./screens/FaceSquare";
 import Home from "./screens/Home";
+import MiniWindow, { type MiniView } from "./screens/MiniWindow";
 import Pause from "./screens/Pause";
 import Results, { type SessionStats } from "./screens/Results";
 import Session from "./screens/Session";
 import Settings from "./screens/Settings";
+import { useMiniWindow } from "./screens/useMiniWindow";
 import { usePresence } from "./screens/usePresence";
 import TitleCard from "./screens/TitleCard";
 import { elapsedMs, endClock, pauseClock, resumeClock, sessionLengthMs, startClock, type Clock } from "./sessionClock";
@@ -18,6 +20,7 @@ import type { ProfileData } from "./screens/Profile";
 import type { Reading } from "./tracking/faceTracking";
 import { anglesFromStored, restartFocus, SAFE_COLORS, START_FOCUS, stepFocus, type Angle, type Focus, type Rgb } from "./tracking/focusState";
 import { useDemoGaze } from "./tracking/demoGaze";
+import { tabTitle } from "./tracking/tabTitle";
 import { useTracking } from "./tracking/useTracking";
 import { playClick, playDrop, setAmbientVolume, setMemeVolume } from "./uiSound";
 
@@ -183,6 +186,12 @@ export default function App() {
 
   useDemoGaze(watching && demo, onReading);
 
+  const mini = useMiniWindow();
+  const title = tabTitle(trackingFocus, focus);
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
+
   const onCapturing = (index: number) => {
     setCaptureIndex(index);
     // The first spot decides who to follow. Later spots keep following the same person.
@@ -206,6 +215,7 @@ export default function App() {
 
   /** The safe angle is only held in memory, so the saved ones stay as they are. */
   const startDemo = () => {
+    mini.open();
     safeRef.current = [{ yaw: 0, pitch: 0 }];
     resetSession();
     setDemo(true);
@@ -291,6 +301,7 @@ export default function App() {
       const player = accountRef.current?.uid;
       if (player) import("./online/scores").then(({ addScore }) => addScore(player, focusedMs, trackedMs)).catch(() => {});
     }
+    mini.close();
     setPhase("ending");
   };
 
@@ -316,6 +327,12 @@ export default function App() {
     return SAFE_COLORS[0];
   };
 
+  const miniView = (): MiniView => {
+    if (trackingFocus) return "running";
+    if (phase === "paused") return "paused";
+    return phase === "running" || phase === "recalibrating-session" ? "not-watching" : "ready";
+  };
+
   return (
     <div className="app">
       {watching && demo && <DemoStage />}
@@ -327,6 +344,7 @@ export default function App() {
       {phase === "home" && (
         <Home
           onStart={() => {
+            mini.open();
             resetSession();
             setCaptureIndex(0);
             setPhase("calibrating");
@@ -349,7 +367,10 @@ export default function App() {
           reading={reading}
           onCalibrated={onCalibrated}
           onCapturing={onCapturing}
-          onCancel={() => setPhase("home")}
+          onCancel={() => {
+            mini.close();
+            setPhase("home");
+          }}
         />
       )}
       {phase === "recalibrating-home" && (
@@ -385,11 +406,16 @@ export default function App() {
           onPlay={play}
           onStop={stop}
           onOpenSettings={() => setSettingsOpen(true)}
+          onOpenMini={mini.supported && !mini.win ? mini.open : undefined}
         />
       )}
       {phase === "paused" && <Pause />}
       {phase === "ending" && <TitleCard text="Session End" ending onDone={onEnded} />}
       {phase === "results" && stats && <Results stats={stats} demo={demo} onFinish={finish} />}
+
+      {mini.win && (
+        <MiniWindow win={mini.win} focus={focus} meme={memeById(chosenMemeId, memes)} lengthMs={lengthMs} view={miniView()} demo={demo} />
+      )}
 
       {settingsPresence.mounted && (
         <Settings

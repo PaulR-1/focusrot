@@ -6,6 +6,8 @@ import { nextPresence } from "../src/screens/usePresence.ts";
 import { BUCKET_MINUTES, bucketFor, curvePosition, stackDots, topPercent } from "../src/online/curve.ts";
 import { addPending, cleanNickname, onlineMemeId, subtractSent } from "../src/online/scoreMath.ts";
 import type { PastSession } from "../src/storage/focusDb.ts";
+import { setTimerHost, startFrameLoop } from "../src/tracking/frameTimer.ts";
+import { tabTitle } from "../src/tracking/tabTitle.ts";
 import { clampTrim } from "../src/trimMedia.ts";
 import { handInFaceBox, NO_LOCK, shouldersNearLock, stepLock, type FaceBox, type FaceLock, type FaceSpot } from "../src/tracking/faceLock.ts";
 import { DEMO_GONE, demoReading } from "../src/tracking/demoGaze.ts";
@@ -219,6 +221,37 @@ check(
 const corners = [[0, 0], [1200, 0], [0, 800], [1200, 800]].map(([x, y]) => run(START_FOCUS, demoAt(x, y), 7, demoSafe).distractions);
 check("7 seconds in any corner of the demo is exactly 1 Bonk", corners.join() === "1,1,1,1", corners.join());
 check("the mouse leaving the demo window is leaving the chair", focusState(run(START_FOCUS, DEMO_GONE, 2, demoSafe)) === "left-chair");
+
+check("the tab title follows a long look-away", tabTitle(true, away) === "Look back · FocusRot" && tabTitle(true, bonk) === "BONK! · FocusRot");
+check("the tab title calls you back to the chair", tabTitle(true, run(START_FOCUS, leftChair, 2)) === "Come back · FocusRot");
+check(
+  "the tab title is plain on the work, after a blink, and when not watching",
+  tabTitle(true, START_FOCUS) === "FocusRot" && tabTitle(true, run(START_FOCUS, lookingAway, 1)) === "FocusRot" && tabTitle(false, bonk) === "FocusRot",
+);
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+let ticks = 0;
+let hosted = 0;
+const miniTimers = {
+  setTimeout: (callback: () => void, ms: number) => {
+    hosted++;
+    return setTimeout(callback, ms);
+  },
+  clearTimeout,
+} as unknown as Window;
+const stopLoop = startFrameLoop(() => ticks++, 5);
+setTimerHost(miniTimers);
+await wait(100);
+const onMini = ticks;
+check("the frame loop runs on the mini window's timers", onMini > 0 && hosted >= onMini, `${onMini} ticks`);
+setTimerHost(null);
+hosted = 0;
+await wait(100);
+check("the frame loop keeps ticking after the mini window closes", ticks > onMini && hosted === 0, `${ticks - onMini} ticks`);
+stopLoop();
+const atStop = ticks;
+await wait(50);
+check("the frame loop stops when tracking stops", ticks === atStop);
 
 const storedSingle = angleFromStored({ yaw: 4, pitch: 5 });
 const storedList = angleFromStored([{ yaw: 1, pitch: 2 }, { yaw: 8, pitch: 9 }]);

@@ -99,3 +99,57 @@
   font-weight: 600;
   text-align: center;
 }
+
+/* Mini window. It is its own page, so sizes follow its width. */
+.mini {
+  box-sizing: border-box;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  gap: 4vw;
+  padding: 3vw;
+  overflow: hidden;
+  border: 14px solid var(--focus);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  text-align: center;
+}
+
+.mini--bonk {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.mini-meme {
+  width: 100%;
+  height: calc(100vh - 28px - 6vw);
+  object-fit: contain;
+}
+
+.mini p {
+  margin: 0;
+}
+
+.mini-time {
+  font-family: var(--font-display);
+  font-size: min(20vw, 32vh);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini--bonk .mini-time {
+  font-size: min(13vw, 32vh);
+}
+
+.mini-state {
+  font-size: clamp(1rem, 7vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.mini-bonks,
+.mini-demo {
+  color: var(--ink-muted);
+  font-size: clamp(0.875rem, 5vw, 1.25rem);
+  font-weight: 600;
+}
