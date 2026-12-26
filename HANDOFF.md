@@ -20,10 +20,10 @@ Update this table in the pull request for each task.
 | T5, PR 6 | Google sign-in, nickname, simple profile, online scores | Done |
 | T6, PR 7 | Weekly leaderboard and curve | Done |
 | T12, PR 8 | Firebase Hosting and the test link | Done |
-| Focus tools | Drift bar, demo without a camera, mini window, tab title | Built, waiting for review and a webcam test |
-| T8 | The big makeover: the Stare Down look on every screen | Built, waiting for review |
+| Focus tools, PR 10 | Drift bar, demo without a camera, mini window, tab title | Done, waiting for a webcam test |
+| T8, PR 10 | The big makeover: the Stare Down look on every screen | Done |
 | T9 | Short start animation | Skipped for now |
-| **T10** | **Test everything and fix what is broken** | **Next, after the two above are merged** |
+| **T10** | **Test everything and fix what is broken** | **Next** |
 | T11 | Public launch | Last, with Paul |
 
 **Parked, do not start:** hand gestures, a better end screen with sharing, phone and tablet layouts.
@@ -88,36 +88,11 @@ If an agent's browser cannot finish the Google window there, it can sign a test 
 
 ---
 
-## T8: The big makeover
-
-**Branch:** `feat/makeover`
-
-**Files:** `src/styles.css`, `index.html`, markup and class names in `src/screens/`, `docs/prd.md`, `docs/spec.md`
-
-**First, ask Paul:**
-1. What did the lost design changes look like?
-2. Does anything of the current dark green glass look stay?
-
-**Then:**
-- [ ] Make two or three clearly different directions as pictures. Paul picks one. Build only that one.
-- [ ] Keep it as simple as Pomofocus: one main screen and one big Start button. Playful and a little unhinged, like the logo.
-- [ ] Order of importance on Home: Start, today's goal and streak, rank and XP, leaderboard, then memes and past sessions.
-- [ ] Cover every screen: Home, Calibration, Session, title cards, meme bonk, face square, Pause, Results, Leaderboard, Profile, Settings, meme storage and trimming.
-- [ ] Write the styles fresh, each selector defined once, and remove the old ones screen by screen. `src/styles.css` is about 2,400 lines, and many selectors are defined twice, with the later one winning.
-- [ ] Move the fixed inline styles into the stylesheet: the Leaderboard button in `Home.tsx`, two in `Results.tsx`, one in `Profile.tsx`. The others change while the app runs, so leave them.
-- [ ] Style the daily goal picker on Home, which is a plain `select`.
-- [ ] On the session screen, green, blue and violet mean saved spots and red means you looked away. Keep that meaning, and add no new blur or large shadows over the camera.
-- [ ] Respect the reduced motion setting.
-
-**Test:** 1366x540, 1366x650 and 1920x1080, with nothing cut off and no sideways scrolling. Every control works by keyboard. Show before and after pictures.
-
-**Not in this task:** phone and tablet layouts, new behavior, and a new end screen. Results only gets matching styles.
-
 ## T9: Start animation
 
 **Branch:** `feat/start-animation`
 
-**Files:** new `src/screens/Intro.tsx`, `src/App.tsx`, `src/styles.css`, `docs/prd.md`
+**Files:** new `src/screens/Intro.tsx`, `src/App.tsx`, `src/styles/`, `docs/prd.md`
 
 - [ ] Show the logo for at most 1.5 seconds when the app opens, once per browser tab. A click or key skips it.
 - [ ] Skip it when reduced motion is on.
@@ -136,7 +111,7 @@ List the bugs in one GitHub issue: steps to see each one, what should happen, wh
 - [ ] The network requests: no video, photo or added meme is sent, and other players never get a Google name or email.
 
 **Nobody has tested these yet:**
-- The mini window with real tracking, for 6 minutes with FocusRot in a hidden tab. It was only tested with the demo
+- The mini window with a real person, with FocusRot in a hidden tab. A 6 minute run with pictures of faces as the camera worked
 - Looking down and a hand over the face on the drift bar, on a real webcam
 - Recalibrating in the middle of a session, on a real webcam
 - A long session, signed in, and with another tab covering FocusRot

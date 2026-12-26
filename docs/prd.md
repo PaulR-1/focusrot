@@ -17,11 +17,11 @@ Source: `scope.md > The Core Loop`, `scope.md > What "Working" Looks Like`, `sco
 2. Before the session starts, you choose the meme that will bonk you. There are many memes. Your profile favourite meme is separate. It shows other people which meme you like. It does not pick today's meme.
 3. You press start. FocusRot asks what you are studying with, then asks you to look at each place. It saves those eye angles as the safe angles. A mini window opens too, if the browser has one.
 4. The screen shows "Session Start!" on a black faded background. The words fade out.
-5. You see yourself on the camera. A small bubble, the app icon, sits on the screen. A solid, flat green border sits around the edges. That green border means you are on the work.
+5. You see yourself on the camera. A small bubble, shaped like an eye, sits on the screen. A solid, flat green border sits around the edges. That green border means you are on the work.
 6. If your eyes leave the safe angle, the green border slowly turns red. If you look back at your laptop, phone, or notebook before it becomes fully red, the border slowly becomes green again.
 7. If you keep looking away, the border finishes turning red. The meme you chose pops up and bonks you. That moment counts as one distraction. The meme cannot pop again until 3 seconds have passed.
 8. If you leave your chair, the border turns red faster than it does when your eyes look away.
-9. You can click the app icon to stop the session, pause the session, or open settings.
+9. You can click the bubble to stop the session, pause the session, or open settings.
 10. When you stop, the session ends. The screen shows "Session End," like "Session Start!" Then the screen fades through black.
 11. You see the session analytics: focused time, focus rate, longest focus, session length, elapsed time, how many times you got distracted, and a bar that shows when. The session is already saved by now. Session length leaves out paused time. Elapsed time includes paused time. A button says Finish.
 12. You press Finish. You return to the home page. The finished session is a line of text there. You can tap it to open those same stats.
@@ -95,7 +95,7 @@ The browser tab says "Look back" when you have drifted for a moment, "Come back"
 
 ### Session controls
 
-The bubble is the app icon. Clicking it can stop the session, pause the session, or open settings.
+The bubble is a small eye in the border's color. Clicking it can stop the session, pause the session, or open settings.
 
 Settings opens from the account menu and from the session bubble. The safe angle, including recalibrate and forget, is only in Settings opened from the session bubble. Forget during a running session closes Settings and asks you to calibrate again. The border keeps using the last angle until that new calibrate finishes, so it does not freeze. Camera shows whether the camera is allowed, and can ask Chrome to allow it. Sound has a meme volume for the bonk and your meme sounds, and an ambient volume for clicks, the 3-2-1 countdown, and the sounds when a session starts and ends. History can delete every saved session from this browser, after you confirm.
 
