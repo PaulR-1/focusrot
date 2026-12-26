@@ -1,7 +1,8 @@
-import { focusRate, goalFromStored, isCleanRun, levelFor, rankFor, streakDays, summarize, weekNumber, withOnline, xpFor } from "../src/game/progress.ts";
+import { focusRate, goalFromStored, isCleanRun, levelFor, rankFor, streakDays, summarize, weekNumber, weekStart, withOnline, xpFor } from "../src/game/progress.ts";
 import { elapsedMs, endClock, formatDuration, pauseClock, resumeClock, sessionLengthMs, startClock } from "../src/sessionClock.ts";
 import { memeIsTooLong } from "../src/memes.ts";
 import { nextPresence } from "../src/screens/usePresence.ts";
+import { BUCKET_MINUTES, bucketFor, curvePosition, stackDots, topPercent } from "../src/online/curve.ts";
 import { addPending, cleanNickname, onlineMemeId, subtractSent } from "../src/online/scoreMath.ts";
 import type { PastSession } from "../src/storage/focusDb.ts";
 import { clampTrim } from "../src/trimMedia.ts";
@@ -305,6 +306,22 @@ check("a higher online score lifts XP and rank", ahead.xp === 600 && ahead.level
 check("the streak and today stay on the device", ahead.streak === local.streak && ahead.todayFocusedMs === local.todayFocusedMs);
 const behind = withOnline(local, { totalFocusedSec: 60, weekFocusedSec: 60 });
 check("signing in never lowers XP or rank", behind.xp === local.xp && behind.rank === "Silver" && withOnline(local, null).xp === local.xp);
+
+check("a week number leads back to its Monday", weekStart(weekNumber(monday)) === monday && weekStart(weekNumber(monday - 1)) === monday - 7 * 24 * HOUR);
+check(
+  "each range on the curve starts at its exact minute",
+  BUCKET_MINUTES.every((minutes, i) => bucketFor(minutes * 60) === i && (i === 0 || bucketFor(minutes * 60 - 1) === i - 1)),
+);
+check("100 hours lands in the last range", bucketFor(360_000) === BUCKET_MINUTES.length - 1);
+check("the only player is in the top 100%", topPercent(1, 1) === 100);
+check("first of 500 is in the top 1%", topPercent(1, 500) === 1);
+check("250th of 500 is in the top 50%", topPercent(250, 500) === 50);
+const positions = [0, 6, 899, 900, 3600, 5400, 36_000, 108_000, 360_000, 604_800].map(curvePosition);
+check("more focused time is never further left on the curve", positions.every((x, i) => x >= 0 && x <= 1 && (i === 0 || x >= positions[i - 1])));
+check("a range starts at its own edge on the curve", Math.abs(curvePosition(3600) - 3 / 12) < 1e-9 && Math.abs(curvePosition(5400) - 3.5 / 12) < 1e-9);
+const levels9 = stackDots([10, 12, 14, 40, 41, 10], 9);
+check("dots that would overlap are stacked", new Set([levels9[0], levels9[1], levels9[2], levels9[5]]).size === 4 && levels9[3] !== levels9[4]);
+check("dots with room sit on the line", stackDots([10, 30, 50], 9).join() === "0,0,0");
 
 if (failures) throw new Error(`${failures} check(s) failed`);
 console.log("\nAll checks passed");

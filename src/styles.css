@@ -2328,3 +2328,93 @@ button {
     transform: none;
   }
 }
+
+/* Leaderboard. Plain until the makeover. */
+.home-header .pill-button + .account {
+  margin-left: 0;
+}
+
+.board-graph {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.board-graph text {
+  fill: var(--muted-ink);
+  font-size: 11px;
+}
+
+.board-graph .board-me-label {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.board-axis {
+  stroke: var(--glass-edge-strong);
+}
+
+.board-curve {
+  fill: var(--focus-green);
+  fill-opacity: 0.25;
+  stroke: var(--focus-green);
+  stroke-width: 2;
+}
+
+.board-dot {
+  fill: var(--focus-green);
+}
+
+.board-dot--me {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.board-me {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.board {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.board th,
+.board td {
+  padding: 0.35rem 0.4rem;
+  text-align: right;
+}
+
+.board th {
+  text-align: left;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.board thead th {
+  color: var(--muted-ink);
+  font-size: 0.8rem;
+}
+
+.board thead th:nth-child(n + 4) {
+  text-align: right;
+}
+
+.board td img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.board-row--me {
+  background: rgba(94, 245, 153, 0.14);
+}
+
+.board-row--me th {
+  font-weight: 700;
+}

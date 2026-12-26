@@ -123,6 +123,9 @@ Everything online is in `src/online/`, loaded with a dynamic `import()` after th
 - `account.ts` signs in with a Google popup, watches the player's two records, saves the nickname, and deletes online data.
 - `scores.ts` keeps finished sessions in the `pendingScore` setting and sends them in one transaction. It clears them only after that succeeds. Browser locks keep two tabs from sending the same score, and a slow upload never delays saving the next session.
 - `scoreMath.ts` holds the plain rules, tested by `scripts/check-logic.ts`.
+- `scoreRecords.ts` holds the paths of a player's two records.
+- `board.ts` loads the weekly leaderboard. It reads the top 30 scores. With fewer than 30 players that is everyone, and nothing else is read. From 30 up it also counts all players, the players ahead of you, and the players in each time range, about 45 reads. A loaded board is kept for 5 minutes, or until your own score or nickname changes.
+- `curve.ts` holds the time ranges and the "Top %" rule. Every range is equally wide on the graph.
 
 There is no server code. `firestore.rules` does the checking: you can write only your own records, totals never go down, tracked time cannot grow by more than the time since your last score, and a week's score must grow by exactly as much as your totals in the same write. Someone can still fake a score slowly, by claiming time they did not track.
 
@@ -185,12 +188,16 @@ project/
 │   │   └── progress.ts
 │   ├── online/
 │   │   ├── account.ts
+│   │   ├── board.ts
 │   │   ├── config.ts
+│   │   ├── curve.ts
 │   │   ├── scoreMath.ts
+│   │   ├── scoreRecords.ts
 │   │   └── scores.ts
 │   ├── screens/
 │   │   ├── Home.tsx
 │   │   ├── AccountMenu.tsx
+│   │   ├── Leaderboard.tsx
 │   │   ├── Profile.tsx
 │   │   ├── Settings.tsx
 │   │   ├── MemeStorage.tsx
