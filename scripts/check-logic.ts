@@ -1,6 +1,8 @@
+import { focusRate, goalFromStored, isCleanRun, levelFor, rankFor, streakDays, summarize, weekNumber, xpFor } from "../src/game/progress.ts";
 import { elapsedMs, endClock, formatDuration, pauseClock, resumeClock, sessionLengthMs, startClock } from "../src/sessionClock.ts";
 import { memeIsTooLong } from "../src/memes.ts";
 import { nextPresence } from "../src/screens/usePresence.ts";
+import type { PastSession } from "../src/storage/focusDb.ts";
 import { clampTrim } from "../src/trimMedia.ts";
 import { handInFaceBox, NO_LOCK, shouldersNearLock, stepLock, type FaceBox, type FaceLock, type FaceSpot } from "../src/tracking/faceLock.ts";
 import { angleFromStored, anglesFromStored, focusState, gazeYaw, restartFocus, SAFE_COLORS, showMeme, START_FOCUS, stepFocus, type Angle, type Focus, type FocusReading } from "../src/tracking/focusState.ts";
@@ -237,6 +239,51 @@ check("reopening a card while it closes shows it again", nextPresence(true, clos
 check("closing an open card starts its close animation", nextPresence(false, showing).phase === "ending");
 check("closing a card before it finishes opening removes it", !nextPresence(false, { mounted: true, phase: "starting" }).mounted);
 check("an open card stays as it is", nextPresence(true, showing) === showing);
+
+const HOUR = 3_600_000;
+check("XP counts whole focused minutes", xpFor(59_999) === 0 && xpFor(60_000) === 1);
+const levels = [0, 59, 60, 180, 360].map(levelFor);
+check("levels start at 0, 60, 180 and 360 XP", levels.join() === "1,1,2,3,4", levels.join());
+const rankStarts = [
+  [2, "Bronze", "Silver"],
+  [5, "Silver", "Gold"],
+  [10, "Gold", "Platinum"],
+  [20, "Platinum", "Diamond"],
+] as const;
+for (const [hours, below, rank] of rankStarts) {
+  check(`${rank} starts at exactly ${hours} hours`, rankFor(hours * HOUR) === rank && rankFor(hours * HOUR - 1) === below);
+}
+check("a week with no focused time is Bronze", rankFor(0) === "Bronze");
+const monday = Date.UTC(2026, 11, 28);
+check("the week changes on Monday 00:00 UTC", weekNumber(monday) === weekNumber(monday - 1) + 1);
+check("the week holds until the next Monday", weekNumber(monday + 7 * 24 * HOUR - 1) === weekNumber(monday));
+check("focus rate is a whole percent", focusRate(443_000, 534_000) === 83);
+check("focus rate is empty without both times", focusRate(undefined, 1000) === null && focusRate(1000) === null && focusRate(0, 0) === null);
+check("a clean run needs zero Bonks and 5 focused minutes", isCleanRun(0, 300_000) && !isCleanRun(0, 299_999) && !isCleanRun(1, 300_000) && !isCleanRun(0));
+check("the daily goal falls back to 60 minutes", goalFromStored(undefined) === 60 && goalFromStored(7) === 60 && goalFromStored("30") === 60 && goalFromStored(120) === 120);
+
+// Local days, because "today" and the streak follow the player's own clock. Wednesday noon keeps the week clear of its edges.
+const noon = new Date(2026, 11, 30, 12).getTime();
+const daysAgo = (days: number) => new Date(2026, 11, 30 - days, 12).getTime();
+const played = (finishedAt: number, focusedMs?: number): PastSession => ({
+  finishedAt,
+  sessionLengthMs: 600_000,
+  elapsedMs: 600_000,
+  distractions: 0,
+  ...(focusedMs === undefined ? {} : { focusedMs, trackedMs: 600_000 }),
+});
+const oldOnly = summarize([played(noon)], noon);
+check(
+  "an old session adds 0 XP but still counts for the streak",
+  oldOnly.xp === 0 && oldOnly.level === 1 && oldOnly.streak === 1 && Object.values(oldOnly).every((value) => !Number.isNaN(value)),
+);
+check("the streak holds when the last session was yesterday", streakDays([played(daysAgo(1)), played(daysAgo(2))], noon) === 2);
+check("the streak is 0 after a full missed day", streakDays([played(daysAgo(2)), played(daysAgo(3))], noon) === 0);
+const mixed = summarize([played(noon, 90_000), played(daysAgo(1), 90_000), played(daysAgo(7), 2 * HOUR), played(daysAgo(1))], noon);
+check("today, this week and all time add up separately", mixed.todayFocusedMs === 90_000 && mixed.weekFocusedMs === 180_000 && mixed.totalFocusedMs === 2 * HOUR + 180_000);
+check("XP comes from the total, so leftover seconds are kept", mixed.xp === 123, `${mixed.xp}`);
+check("last week's time does not lift this week's rank", mixed.rank === "Bronze" && summarize([played(noon, 2 * HOUR)], noon).rank === "Silver");
+check("a player with no sessions starts at level 1", summarize([], noon).level === 1 && summarize([], noon).streak === 0);
 
 if (failures) throw new Error(`${failures} check(s) failed`);
 console.log("\nAll checks passed");
