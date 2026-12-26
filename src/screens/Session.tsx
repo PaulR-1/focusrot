@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { MEME_FADE_MS } from "../memeSound";
 import type { Meme } from "../memes";
-import { borderShadow, showMeme, type Focus } from "../tracking/focusState";
+import { rgba, showMeme, type Focus } from "../tracking/focusState";
 import MemeBonk from "./MemeBonk";
 import { usePresence } from "./usePresence";
 
@@ -17,18 +17,26 @@ export default function Session({
   focus,
   meme,
   paused,
+  demo,
+  lengthMs,
   onPause,
   onPlay,
   onStop,
   onOpenSettings,
+  onOpenMini,
 }: {
   focus: Focus;
   meme: Meme;
   paused: boolean;
+  demo: boolean;
+  /** Session clock, pause left out. */
+  lengthMs: number;
   onPause: () => void;
   onPlay: () => void;
   onStop: () => void;
   onOpenSettings: () => void;
+  /** Missing when the browser has no mini window, or when it is already open. */
+  onOpenMini?: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const showMenu = paused || menuOpen;
@@ -64,16 +72,13 @@ export default function Session({
     return () => window.removeEventListener("keydown", onKey);
   }, [showMenu, paused]);
 
+  const liveColor = { "--focus": rgba(focus.border, 1) } as CSSProperties;
+
   return (
     <>
-      <div
-        className="focus-border"
-        style={{
-          boxShadow: borderShadow(focus.border),
-        }}
-      />
+      <div className="focus-border" style={liveColor} />
       {memeHeld && <MemeBonk meme={meme} leaving={memeLeaving} />}
-      <div className="bubble">
+      <div className="bubble" style={liveColor}>
         <button
           className="bubble-icon"
           data-sound={!paused && menuOpen ? "drop" : undefined}
@@ -83,10 +88,10 @@ export default function Session({
           aria-label="Session controls"
           aria-expanded={showMenu}
         >
-          <img src="/focusrot-logo.png" alt="" />
+          <span aria-hidden="true" />
         </button>
         {menuPresence.mounted && (
-          <div className="bubble-menu" data-phase={menuPresence.phase} onTransitionEnd={menuPresence.onTransitionEnd}>
+          <div className="menu-card" data-phase={menuPresence.phase} onTransitionEnd={menuPresence.onTransitionEnd}>
             {paused ? (
               <button
                 autoFocus
@@ -128,6 +133,20 @@ export default function Session({
               </MenuIcon>
               Settings
             </button>
+            {onOpenMini && (
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenMini();
+                }}
+              >
+                <MenuIcon>
+                  <rect x="3.5" y="5" width="17" height="14" rx="2" />
+                  <rect x="11.5" y="11.5" width="6" height="4.5" fill="currentColor" stroke="none" />
+                </MenuIcon>
+                Mini window
+              </button>
+            )}
           </div>
         )}
       </div>

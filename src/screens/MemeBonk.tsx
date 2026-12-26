@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { BONK_SRC, MEME_FADE_MS, playFile, playSting, SPLASH_SRC, type Playing } from "../memeSound";
 import { getMemeVolume } from "../uiSound";
 import type { Meme } from "../memes";
+import Eye from "./Eye";
 
 const BUBBLES = Array.from({ length: 52 }, (_, i) => ({
   id: i,
@@ -31,7 +32,6 @@ export default function MemeBonk({ meme, leaving }: { meme: Meme; leaving: boole
   leavingRef.current = leaving;
   const [bubbles, setBubbles] = useState(meme.ending === "splash");
   const [flash, setFlash] = useState(true);
-  const [bonkWord, setBonkWord] = useState(true);
 
   useEffect(() => {
     const active: Playing[] = [];
@@ -74,11 +74,15 @@ export default function MemeBonk({ meme, leaving }: { meme: Meme; leaving: boole
 
   return (
     <div className={`meme-bonk${leaving ? " meme-bonk--leaving" : ""}`}>
-      {meme.kind === "video" ? (
-        <video ref={videoRef} src={meme.src} playsInline />
-      ) : (
-        <img src={meme.src} alt={meme.name} />
-      )}
+      <div className="bonk-eye">
+        <Eye bloodshot>
+          {meme.kind === "video" ? (
+            <video ref={videoRef} src={meme.src} playsInline />
+          ) : (
+            <img src={meme.src} alt={meme.name} />
+          )}
+        </Eye>
+      </div>
       {bubbles && (
         <div className="meme-bubbles" aria-hidden="true">
           {BUBBLES.map((bubble) => (
@@ -96,11 +100,7 @@ export default function MemeBonk({ meme, leaving }: { meme: Meme; leaving: boole
           ))}
         </div>
       )}
-      {bonkWord && (
-        <p className="meme-bonk-word" onAnimationEnd={() => setBonkWord(false)}>
-          BONK !
-        </p>
-      )}
+      <p className="meme-bonk-word">BONK !</p>
       {flash && <div className="meme-flash" onAnimationEnd={() => setFlash(false)} />}
     </div>
   );

@@ -15,32 +15,34 @@ Source: `scope.md > The Core Loop`, `scope.md > What "Working" Looks Like`, `sco
 
 1. You open FocusRot on the opening page. That page has your profile, settings, past Focus sessions, meme and brainrot storage, and the start icon.
 2. Before the session starts, you choose the meme that will bonk you. There are many memes. Your profile favourite meme is separate. It shows other people which meme you like. It does not pick today's meme.
-3. You press start. FocusRot asks you to look at your laptop, phone, or notebook. It saves that eye angle as the safe angle.
+3. You press start. FocusRot asks what you are studying with, then asks you to look at each place. It saves those eye angles as the safe angles. A mini window opens too, if the browser has one.
 4. The screen shows "Session Start!" on a black faded background. The words fade out.
-5. You see yourself on the camera. A small bubble, the app icon, sits on the screen. A faded green border, like a slight haze, sits around the edges. That green border means you are on the work.
+5. You see yourself on the camera. A small bubble, the app icon, sits on the screen. A solid, flat green border sits around the edges. That green border means you are on the work.
 6. If your eyes leave the safe angle, the green border slowly turns red. If you look back at your laptop, phone, or notebook before it becomes fully red, the border slowly becomes green again.
 7. If you keep looking away, the border finishes turning red. The meme you chose pops up and bonks you. That moment counts as one distraction. The meme cannot pop again until 3 seconds have passed.
 8. If you leave your chair, the border turns red faster than it does when your eyes look away.
 9. You can click the app icon to stop the session, pause the session, or open settings.
 10. When you stop, the session ends. The screen shows "Session End," like "Session Start!" Then the screen fades through black.
-11. You see the session analytics: focused time, focus rate, session length, elapsed time, and how many times you got distracted. The session is already saved by now. Session length leaves out paused time. Elapsed time includes paused time. A button says Finish.
+11. You see the session analytics: focused time, focus rate, longest focus, session length, elapsed time, how many times you got distracted, and a bar that shows when. The session is already saved by now. Session length leaves out paused time. Elapsed time includes paused time. A button says Finish.
 12. You press Finish. You return to the home page. The finished session is a line of text there. You can tap it to open those same stats.
 
 ## Screens and Layout
 
-- **Opening page.** An account menu opens Profile and Settings. A launch card shows the chosen meme and Start, plus totals for Bonks, focused time, sessions, and a day streak. The same card shows this week's rank, level, XP, and today's focused minutes against the daily goal. Meme storage and past sessions sit below that. These stay off the session screen.
-- **Calibration.** You see the ask to look at your laptop, phone, or notebook. This happens before "Session Start!"
+- **Opening page.** A big eye with Start as its pupil. The ring around it fills up as you reach today's goal. Beside it are the streak, this week's rank, level, XP, and a second button, "Try without camera". An account menu opens Profile and Settings. Meme storage and past sessions sit below that. Totals for Bonks, focused time, and sessions, and the bars for the last eight sessions, are at the top of past sessions. These stay off the session screen.
+- **Calibration.** You see the ask to look at each place you study with. This happens before "Session Start!"
 - **Session.** Your camera fills the screen. The only extra control is the small app-icon bubble. The border around the edges of the screen is the sign of whether you are on the work.
+- **Mini window.** A small window that stays on top of other apps, with the border color, the timer, the Bonk count, and a short state in words.
 - **Session end.** "Session End" shows in the same style as "Session Start!" The screen then fades through black.
-- **Session analytics.** You see focused time, focus rate, session length, elapsed time, and the Bonk count. A Finish button takes you back to the home page.
+- **Session analytics.** You see focused time, focus rate, longest focus, session length, elapsed time, the Bonk count, and the drift bar. A Finish button takes you back to the home page.
 - **Past session.** On the home page, each past session is a line of text you tap to open those same stats. Cards wait for later. The first time, when there is no past session, that spot shows "Nothing here yet" and a hint to press start.
 
 ## Look and Feel
 
+- The look is called Stare Down: dark blue, a bright green iris, and a pink eyelid. Titles use Bagel Fat One and the rest uses Onest.
 - Session start uses the words "Session Start!" on a black faded background, then the words fade out.
 - Pause uses the words "Session Pause" in that same font, and the screen stays until you unpause.
 - Session end uses the words "Session End" in that same style, then a black fade.
-- On the work, the screen has a faded green border, like a slight haze.
+- On the work, the screen has a solid green border. It is flat, so nothing blurs over the camera.
 - Leaving the work turns that border from green toward red, slowly.
 - Coming back before the border is fully red turns it slowly back to green.
 - The chosen meme bonks you after the border finishes turning red. The profile favourite meme is a display for other people later.
@@ -49,7 +51,7 @@ Source: `scope.md > The Core Loop`, `scope.md > What "Working" Looks Like`, `sco
 
 ### Calibration
 
-FocusRot asks whether to save more than one angle. No means one look at your laptop, phone, or notebook. Yes means you can save up to three spots, then press done. Each spot keeps the same safe box: 20 degrees left or right, and 12 degrees up or down. You are on the work when your eyes are inside any saved spot.
+FocusRot asks "What are you studying with? Save each place you will look, up to three, like your laptop and your notebook." "One place" means one look. "More than one" means you can save up to three spots, then press done. Each spot keeps the same safe box: 20 degrees left or right, and 12 degrees up or down. You are on the work when your eyes are inside any saved spot.
 
 ### Following you
 
@@ -59,7 +61,7 @@ FocusRot does not recognize who you are. Someone about your size in your seat co
 
 ### On-work border
 
-While your eyes stay inside a saved spot and you are in your chair, the border stays a faded haze. The first spot is green, the second blue, and the third violet. Switching spots fades over about 0.6 seconds. The face square uses that same color. One saved spot stays green.
+While your eyes stay inside a saved spot and you are in your chair, the border stays one solid color. The first spot is green, the second blue, and the third violet. Switching spots fades over about 0.6 seconds. The face square uses that same color. One saved spot stays green.
 
 ### Leaving the work
 
@@ -79,6 +81,18 @@ You look down until your face leaves the camera, your shoulders stay, and your h
 
 Noted before removal, as you asked: slumping is out. No slouch detection, no "bad sitting" check, and no other function about how you sit while still in the chair. `scope.md > The Unique Kernel` watches posture. For this proof, posture means whether you have left the chair.
 
+### Trying it without a camera
+
+"Try without camera" on the home page starts a demo. It skips calibration and never asks for the camera. Your mouse is your eyes: inside the box on the screen is on the work, outside it is looking away, and leaving the window is leaving the chair. The border, the Bonk, the sounds, pause, and stop work as in a real session, with the same timing. Looking down and a hand over the face cannot happen in a demo.
+
+A demo always says it is one: in the session, in the mini window, and on the stats screen, which says "Demo run. Nothing was saved." It is not added to past sessions, XP, or the leaderboard.
+
+### Mini window and tab title
+
+Start and "Try without camera" also open the mini window, in browsers that have one. It shows the border color, the timer, the Bonk count, the state in words, and your meme when it bonks you. It makes no sound, because the session screen already does. You can close it at any time and the session carries on. The bubble then shows "Mini window" to open it again. It closes on Stop and when you go back out of calibration. In other browsers the session runs without it.
+
+The browser tab says "Look back" when you have drifted for a moment, "Come back" when you left the chair, and "BONK!" when the border is fully red. It goes back to "FocusRot" on the work, on pause, and after the session.
+
 ### Session controls
 
 The bubble is the app icon. Clicking it can stop the session, pause the session, or open settings.
@@ -92,6 +106,8 @@ Stop ends the session. The screen shows "Session End," like the start, then fade
 ### Session history
 
 A finished session keeps five stats. Focused time is how long your eyes were inside a saved spot. Looking away, a covered face, an empty chair, pause, open Settings, and recalibrating do not add to it. Focus rate is focused time out of the time FocusRot was watching, as a whole percent. Sessions saved before these two existed show "—" for both. Recalibrating mid-session keeps the focused time so far. Session length is how long it ran, and paused time is not included. Elapsed time is all of the time combined, including paused time. The Bonk count includes zero. On the home page those sessions also add up: total Bonks, total focused time, how many sessions, a streak of days in a row, and a bar for each of the last eight sessions.
+
+The stats screen also shows a bar as long as the time FocusRot was watching, with a colored part for each drift. Under it, in words, are the count and total time for each type: looked away, looked down, or left the chair. With no drifts, the bar is full and says "No drifts". A gap shorter than 1 second is not a drift, and coming back for less than 1 second does not end one. A drift with more than one type takes the type that lasted longest. A hand over your face neither starts nor ends one. Longest focus is the most focused time between two drifts. Sessions saved before drifts were recorded have no bar and show "—" for longest focus. Drifts stay on this device.
 
 You count one Bonk when the meme comes out. The meme comes out when the border finishes turning red and you have not come back. Looking away reaches that in about 6.4 seconds. Leaving the chair without pausing reaches it in about 3.3 seconds.
 
@@ -124,7 +140,7 @@ Signing in is optional. Signed out or offline, everything else works the same.
 
 ## States and Boundaries
 
-- **On the work** — faded green haze around the screen.
+- **On the work** — solid green border around the screen.
 - **Drifting** — the border is between green and red. You can still come back, and the border slowly returns to green.
 - **Left the work** — the border has finished turning red. The chosen meme bonks you. This counts as one distraction.
 - **Left the chair** — the border turns red faster.
@@ -156,6 +172,8 @@ Signing in is optional. Signed out or offline, everything else works the same.
 
 - The opening page and the start icon.
 - A camera view of you.
+- A demo that uses the mouse instead of the camera and saves nothing.
+- A mini window and a tab title that show the session while you work elsewhere.
 - Calibration that saves the safe eye angle from your laptop, phone, or notebook.
 - A session that starts with "Session Start!" and then shows you on camera.
 - Gaze checked against the saved angle.
@@ -196,12 +214,14 @@ Signing in is optional. Signed out or offline, everything else works the same.
 - [ ] Before the session, you can choose the meme that will bonk you.
 - [ ] If the camera is blocked or your face cannot be seen, a notification tells you to unblock the camera and show your face. "Session Start!" waits until your face can be seen.
 - [ ] You look at your laptop, phone, or notebook. FocusRot saves that eye angle. "Session Start!" appears on a black faded background and then fades out.
-- [ ] On the work, a faded green haze sits around the screen.
-- [ ] If you look away, the haze turns red slowly. If you look back before it is fully red, it turns green slowly. No meme appears during that change.
+- [ ] On the work, a solid green border sits around the screen.
+- [ ] If you look away, the border turns red slowly. If you look back before it is fully red, it turns green slowly. No meme appears during that change.
 - [ ] If you do not come back, the border finishes turning red, the chosen meme bonks you, and the distraction count goes up by one. The meme waits 3 seconds before it can pop again.
 - [ ] If you leave your chair, the border turns red faster than a look away.
 - [ ] Pause shows "Session Pause" until you press play. Paused time is left out of session length and included in elapsed time.
-- [ ] Stop shows "Session End," fades through black, then shows focused time, focus rate, session length, elapsed time, and the distraction count. The session is saved even if you close the tab there. Finish returns to the home page, and the session appears as a line of text.
+- [ ] Stop shows "Session End," fades through black, then shows focused time, focus rate, longest focus, session length, elapsed time, the distraction count, and the drift bar. The session is saved even if you close the tab there. Finish returns to the home page, and the session appears as a line of text.
+- [ ] "Try without camera" runs a whole session with the mouse. The camera is never asked for, and nothing new is in past sessions after Finish.
+- [ ] The mini window opens on Start and stays on top of other windows. Closing it does not stop the session.
 
 ## Open Questions
 
