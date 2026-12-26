@@ -172,8 +172,7 @@
   object-fit: cover;
 }
 
-.profile-photo-change,
-.profile-photo-delete {
+:is(.profile-photo-change, .profile-photo-delete) {
   position: absolute;
   right: -6px;
   display: grid;
