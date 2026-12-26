@@ -3,7 +3,7 @@ import { memeIsTooLong } from "../src/memes.ts";
 import { nextPresence } from "../src/screens/usePresence.ts";
 import { clampTrim } from "../src/trimMedia.ts";
 import { handInFaceBox, holdLock, shouldersNearLock, type FaceBox, type FaceSpot } from "../src/tracking/faceLock.ts";
-import { angleFromStored, anglesFromStored, focusState, SAFE_COLORS, showMeme, START_FOCUS, stepFocus, type Angle, type Focus, type FocusReading } from "../src/tracking/focusState.ts";
+import { angleFromStored, anglesFromStored, focusState, gazeYaw, SAFE_COLORS, showMeme, START_FOCUS, stepFocus, type Angle, type Focus, type FocusReading } from "../src/tracking/focusState.ts";
 
 const safe = { yaw: 0, pitch: -10 };
 const onWork = { faceVisible: true, bodyVisible: true, handOverFace: false, yaw: 3, pitch: -8 };
@@ -87,14 +87,25 @@ check("coming back fully then looking away again counts a second", second.distra
 check("meme hides once you look back", !showMeme(run(bonk, onWork, 0.1)));
 check("leaving the chair counts as a distraction too", run(START_FOCUS, leftChair, 10).distractions === 1);
 
-const yawEdge = { faceVisible: true, bodyVisible: true, handOverFace: false, yaw: safe.yaw + 15, pitch: safe.pitch };
-const yawPast = { ...yawEdge, yaw: safe.yaw + 16 };
-check("15 degrees left or right still counts as on the work", run(START_FOCUS, yawEdge, 2).redness === 0);
-check("past 15 degrees starts turning red", run(START_FOCUS, yawPast, 1).redness > 0);
+const yawEdge = { faceVisible: true, bodyVisible: true, handOverFace: false, yaw: safe.yaw + 20, pitch: safe.pitch };
+const yawPast = { ...yawEdge, yaw: safe.yaw + 21 };
+check("20 degrees left or right still counts as on the work", run(START_FOCUS, yawEdge, 2).redness === 0);
+check("past 20 degrees starts turning red", run(START_FOCUS, yawPast, 1).redness > 0);
 const pitchEdge = { faceVisible: true, bodyVisible: true, handOverFace: false, yaw: safe.yaw, pitch: safe.pitch + 12 };
 const pitchPast = { ...pitchEdge, pitch: safe.pitch + 13 };
 check("12 degrees up or down still counts as on the work", run(START_FOCUS, pitchEdge, 2).redness === 0);
 check("past 12 degrees starts turning red", run(START_FOCUS, pitchPast, 1).redness > 0);
+
+// Head turn and iris offset from one real webcam run on 2026-12-26: the reading furthest from the centre dot at each
+// place, except the phone, which is the closest reading while looking at it.
+const measured = (head: number, iris: number) => ({ ...onWork, yaw: gazeYaw(head, iris), pitch: safe.pitch });
+const screenCentre = [{ yaw: gazeYaw(2.8, 0), pitch: safe.pitch }];
+const staysGreen = (head: number, iris: number) => run(START_FOCUS, measured(head, iris), 2, screenCentre).redness === 0;
+check("the left edge of the screen stays green", staysGreen(13.4, 0.074));
+check("the right edge of the screen stays green", staysGreen(-9.8, -0.055));
+check("the top left corner of the screen stays green", staysGreen(7.1, 0.127));
+check("the top right corner of the screen stays green", staysGreen(-3.5, -0.111));
+check("a phone beside the laptop turns red", run(START_FOCUS, measured(50.4, 0.043), 10, screenCentre).redness === 1);
 
 const spots = [
   { yaw: 0, pitch: -10 },
@@ -103,12 +114,12 @@ const spots = [
 ];
 const onSecond = { faceVisible: true, bodyVisible: true, handOverFace: false, yaw: 50, pitch: -10 };
 const outsideSpots = { faceVisible: true, bodyVisible: true, handOverFace: false, yaw: 25, pitch: -10 };
-const secondEdge = { faceVisible: true, bodyVisible: true, handOverFace: false, yaw: 65, pitch: -10 };
-const secondPast = { faceVisible: true, bodyVisible: true, handOverFace: false, yaw: 66, pitch: -10 };
+const secondEdge = { faceVisible: true, bodyVisible: true, handOverFace: false, yaw: 70, pitch: -10 };
+const secondPast = { faceVisible: true, bodyVisible: true, handOverFace: false, yaw: 71, pitch: -10 };
 check("inside any of three spots stays green", run(START_FOCUS, onSecond, 2, spots).redness === 0);
 check("outside every spot reddens on the look-away timer", secondsUntilRed(outsideSpots, spots) === awayTime);
-check("15 degrees from a later spot still counts", run(START_FOCUS, secondEdge, 2, spots).redness === 0);
-check("past 15 degrees from every spot starts turning red", run(START_FOCUS, secondPast, 1, spots).redness > 0);
+check("20 degrees from a later spot still counts", run(START_FOCUS, secondEdge, 2, spots).redness === 0);
+check("past 20 degrees from every spot starts turning red", run(START_FOCUS, secondPast, 1, spots).redness > 0);
 const switched = stepFocus(START_FOCUS, onSecond, spots, 0.05);
 const colorDist = (a: { r: number; g: number; b: number }, b: { r: number; g: number; b: number }) =>
   Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b);
