@@ -30,7 +30,7 @@ PRD ref: `prd.md > The Core Journey`.
 7. On each camera frame, MediaPipe reports your eyes and whether your face is visible. You are on the work inside the 20 degree by 12 degree box of any saved spot. The border and the face square use that spot's color, green then blue then violet, and mix it toward red when you leave every spot. Looking back moves it toward the spot color. Your face leaving the camera moves it toward red faster. The meme cannot appear again until 3 seconds after it pops.
 8. When the border finishes turning red, the chosen meme appears and the distraction count increases by one.
 9. Pause shows "Session Pause" and stops the session clock. Play resumes it. Paused time stays out of session length and stays inside elapsed time.
-10. Stop shows "Session End", fades through black, and shows session length, elapsed time, and the distraction count. Finish writes that session to IndexedDB and returns to the home page.
+10. Stop writes the session to IndexedDB, shows "Session End", fades through black, and shows focused time, focus rate, session length, elapsed time, and the distraction count. Finish only returns to the home page.
 
 ## Stack
 
@@ -105,11 +105,13 @@ PRD ref: `prd.md > Calibration`.
 
 Compares the live eye angle with the safe angle. A visible face inside the safe angle is on the work. Eyes off that angle turn the border red in about 6.4 seconds, then count one Bonk. The meme stays hidden for 3 seconds after it appears, so a wobble cannot pop it again. No visible face and no visible body, for longer than 1 second, means left the chair: the border then reaches red in about 3.3 seconds total, without you pressing pause. A hidden face with your body still in view holds the border where it is. Looking back turns the border green again in about 2.4 seconds, the same 25% speedup as a look-away.
 
+`stepFocus` also adds each frame's length to `trackedMs`, and to `focusedMs` when the eyes are inside a saved spot. One frame counts for at most 1 second. Nothing is added while paused, in Settings, or recalibrating. `restartFocus` resets the border after recalibrating mid-session and keeps the Bonk count and both times.
+
 PRD ref: `prd.md > On-work border`, `prd.md > Leaving the work`, `prd.md > Leaving the chair`.
 
 ### Session Controls and Timer
 
-Runs start, pause, play, and stop. Session length excludes paused time. Elapsed time includes it.
+Runs start, pause, play, and stop. Session length excludes paused time. Elapsed time includes it. Stop saves the session once: a clock that has already ended is not saved again.
 
 PRD ref: `prd.md > Session controls`.
 
@@ -121,7 +123,7 @@ PRD ref: `prd.md > Leaving the work`.
 
 ### Session History
 
-Saves and lists session length, elapsed time, and the Bonk count. The empty home state says "Nothing here yet" and hints to press start. Settings can delete the whole list.
+Saves and lists session length, elapsed time, focused time, tracked time, and the Bonk count. Focus rate is worked out from focused and tracked time when shown. The empty home state says "Nothing here yet" and hints to press start. Settings can delete the whole list.
 
 PRD ref: `prd.md > Session history`.
 
@@ -133,7 +135,7 @@ All of this lives in IndexedDB in Chrome on this laptop.
 - **Meme library:** three built-in memes with pictures and sounds, plus up to 20 you add. An added meme can include a sound or a video of at most 15 seconds. Your chosen bonk meme is saved separately.
 - **Calibration:** the safe eye angle. A list saved during the short multi-spot try is read as its first angle. Settings can delete it.
 - **Current session:** running, paused, or ended; start time; paused time; Bonk count; chosen meme.
-- **Past sessions:** session length, elapsed time, and Bonk count. The home page lists each line and sums them into Bonks, focus time, session count, and the day streak.
+- **Past sessions:** session length, elapsed time, Bonk count, and optional `focusedMs` and `trackedMs`. Older sessions lack those two and show "—". The home page lists each line and sums them into Bonks, focus time, session count, and the day streak.
 
 Closing Chrome keeps this data. Clearing the site's browser data removes it. Settings can delete past sessions without touching the profile, memes, or safe angle.
 

@@ -13,7 +13,7 @@ import { elapsedMs, endClock, pauseClock, resumeClock, sessionLengthMs, startClo
 import { addSession, deleteSetting, getSetting, setSetting, type PastSession } from "./storage/focusDb";
 import type { ProfileData } from "./screens/Profile";
 import type { Reading } from "./tracking/faceTracking";
-import { anglesFromStored, SAFE_COLORS, START_FOCUS, stepFocus, type Angle, type Focus, type Rgb } from "./tracking/focusState";
+import { anglesFromStored, restartFocus, SAFE_COLORS, START_FOCUS, stepFocus, type Angle, type Focus, type Rgb } from "./tracking/focusState";
 import { useTracking } from "./tracking/useTracking";
 import { playClick, playDrop, setAmbientVolume, setMemeVolume } from "./uiSound";
 
@@ -46,8 +46,6 @@ export default function App() {
   const [sessionsEpoch, setSessionsEpoch] = useState(0);
   const [focus, setFocus] = useState<Focus>(START_FOCUS);
   const [stats, setStats] = useState<SessionStats | null>(null);
-  /** True when the results on screen are a past session, already saved. */
-  const [viewingPast, setViewingPast] = useState(false);
   const [chosenMemeId, setChosenMemeId] = useState(SAMPLE_MEMES[0].id);
   const [customMemes, setCustomMemes] = useState<Meme[]>([]);
   const memes = [...SAMPLE_MEMES, ...customMemes];
@@ -169,7 +167,7 @@ export default function App() {
 
   const onRecalibratedSession = (safes: Angle[]) => {
     saveAngles(safes);
-    focusRef.current = { ...START_FOCUS, distractions: focusRef.current.distractions };
+    focusRef.current = restartFocus(focusRef.current);
     setFocus(focusRef.current);
     setCaptureIndex(0);
     setPhase("running");
@@ -210,35 +208,33 @@ export default function App() {
     setPhase("running");
   };
 
+  /** Saves right away, so closing the tab on the stats screen loses nothing. */
   const stop = () => {
+    // An ended clock means this session is already saved.
+    if (clockRef.current!.endedAt !== null) return;
     const now = Date.now();
     const clock = endClock(clockRef.current!, now);
     clockRef.current = clock;
-    setStats({
+    const { distractions, focusedMs, trackedMs } = focusRef.current;
+    const finished: SessionStats = {
       sessionLengthMs: sessionLengthMs(clock, now),
       elapsedMs: elapsedMs(clock, now),
-      distractions: focusRef.current.distractions,
-    });
-    setViewingPast(false);
+      distractions,
+      focusedMs,
+      trackedMs,
+    };
+    setStats(finished);
+    // Storage can fail (e.g. private mode). The stats still show, and Finish still returns home.
+    addSession({ ...finished, finishedAt: now }).catch(() => {});
     setPhase("ending");
   };
 
   const onEnded = useCallback(() => setPhase("results"), []);
 
-  const finish = async () => {
-    if (!viewingPast && stats) {
-      try {
-        await addSession({ ...stats, finishedAt: Date.now() });
-      } catch {
-        // Storage can fail (e.g. private mode); still return home rather than trap the learner on results.
-      }
-    }
-    setPhase("home");
-  };
+  const finish = () => setPhase("home");
 
   const openPastSession = (session: PastSession) => {
     setStats(session);
-    setViewingPast(true);
     setPhase("results");
   };
 
