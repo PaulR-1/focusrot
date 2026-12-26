@@ -64,7 +64,7 @@ export default function Home({
     <main className="home">
       <div className="home-body">
         <header className="home-header">
-          <img className="app-icon" src="/app-icon.svg" alt="" />
+          <img className="app-icon" src="/focusrot-logo.png" alt="" />
           <h1>FocusRot</h1>
           <AccountMenu memes={memes} onOpenSettings={onOpenSettings} />
         </header>

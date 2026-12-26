@@ -83,7 +83,7 @@ export default function Session({
           aria-label="Session controls"
           aria-expanded={showMenu}
         >
-          <img src="/app-icon.svg" alt="" />
+          <img src="/focusrot-logo.png" alt="" />
         </button>
         {menuPresence.mounted && (
           <div className="bubble-menu" data-phase={menuPresence.phase} onTransitionEnd={menuPresence.onTransitionEnd}>
