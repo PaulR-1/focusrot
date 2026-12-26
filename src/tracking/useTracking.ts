@@ -46,6 +46,8 @@ export function useTracking(
         stream = started;
         const trackers = await loadTrackers();
         if (cancelled) return;
+        // The first body check takes seconds. Doing it here keeps the session from freezing when you first leave.
+        trackers.pose.detectForVideo(video, performance.now());
         setStatus("ready");
         tracking.current = trackFrames(video, trackers, handle);
       } catch (err) {
