@@ -116,6 +116,10 @@ Signing in is optional. Signed out or offline, everything else works the same.
 - **No internet.** The score waits on the device and goes up when the internet is back or the app opens again. A score that waits past Monday counts for the new week.
 - **XP and rank.** The home page uses the larger of the device and online numbers, so signing in never lowers them. The streak and the daily goal stay on the device.
 - **What other players see.** Your nickname, a built-in favourite meme, and your focus times. Your photo, your own memes, and your camera video never leave the device. Google sign-in keeps your name and email, and other players do not see them.
+- **Leaderboard.** Home has a Leaderboard button. It shows this week's top 20 with place, favourite meme, nickname, focused time, and focus rate. Your own row is marked, and it shows below the list when you are not in the top 20. Players with the same time share a place.
+- **The graph.** Below 30 players, each player's real score is a dot. From 30 players, it is a curve of how many players are in each time range, so it may lean to one side. Your place is marked, with a line such as "Top 12% this week".
+- **When there is nothing to show.** Signed out, it says "Sign in to compete". It also says so when you have no score this week, when nobody has played yet, and when it could not load, with a way to try again.
+- **New week.** The board starts empty every Monday at 00:00 UTC, which is 8:00am in Manila. The screen shows that time on your own clock.
 - **Delete my online data.** After a confirm, this deletes your nickname, every weekly score, and your sign-in record, then signs you out. Google may ask for a fresh sign-in before it deletes the sign-in record, and the screen says so.
 
 ## States and Boundaries

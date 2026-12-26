@@ -12,7 +12,7 @@ You calibrate where your work is, start a session, and a glowing border shows wh
 - Pause and stop, session length, elapsed time and Bonk count
 - Session history, totals and a day streak
 - XP, levels, weekly ranks and a daily goal
-- Optional Google sign-in to save your score online
+- Optional Google sign-in with a weekly leaderboard
 
 ## Run it
 

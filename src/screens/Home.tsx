@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { DAILY_GOALS, goalFromStored, summarize, withOnline } from "../game/progress";
 import type { Meme } from "../memes";
 import type { Account } from "../online/account";
@@ -6,7 +7,9 @@ import MemePreview from "./MemePreview";
 import { formatDuration } from "../sessionClock";
 import { getSetting, listSessions, setSetting, type PastSession } from "../storage/focusDb";
 import AccountMenu from "./AccountMenu";
+import Leaderboard from "./Leaderboard";
 import MemeStorage from "./MemeStorage";
+import { usePresence } from "./usePresence";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
@@ -34,6 +37,8 @@ export default function Home({
   account: Account | null | undefined;
 }) {
   const [sessions, setSessions] = useState<PastSession[] | null>(null);
+  const [boardOpen, setBoardOpen] = useState(false);
+  const boardPresence = usePresence(boardOpen);
   const [goal, setGoal] = useState(() => goalFromStored(undefined));
 
   useEffect(() => {
@@ -62,6 +67,9 @@ export default function Home({
         <header className="home-header">
           <img className="app-icon" src="/focusrot-logo.png" alt="" />
           <h1>FocusRot</h1>
+          <button className="pill-button" style={{ marginLeft: "auto" }} onClick={() => setBoardOpen(true)}>
+            Leaderboard
+          </button>
           <AccountMenu memes={memes} onOpenSettings={onOpenSettings} account={account} progress={progress} />
         </header>
 
@@ -172,6 +180,16 @@ export default function Home({
           )}
         </section>
       </div>
+      {boardPresence.mounted &&
+        createPortal(
+          <Leaderboard
+            account={account}
+            onClose={() => setBoardOpen(false)}
+            phase={boardPresence.phase}
+            onTransitionEnd={boardPresence.onTransitionEnd}
+          />,
+          document.body,
+        )}
     </main>
   );
 }

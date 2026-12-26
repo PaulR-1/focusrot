@@ -3,7 +3,9 @@ import { browserPopupRedirectResolver, deleteUser, GoogleAuthProvider, onAuthSta
 import { getDoc, onSnapshot, runTransaction, serverTimestamp, writeBatch } from "firebase/firestore";
 import { weekNumber } from "../game/progress";
 import { auth, db } from "./config";
-import { playerDoc, scoreDoc, withSendLock, forgetPending } from "./scores";
+import { forgetBoard } from "./board";
+import { playerDoc, scoreDoc } from "./scoreRecords";
+import { forgetPending, withSendLock } from "./scores";
 
 export type Account = {
   uid: string;
@@ -57,6 +59,7 @@ export function watchAccount(cb: (account: Account | null) => void): () => void 
     let account: Account = { uid: user.uid, nickname: null, totalFocusedSec: 0, weekFocusedSec: 0, known: false };
     const change = (next: Partial<Account>) => {
       account = { ...account, ...next };
+      forgetBoard();
       cb(account);
     };
     cb(account);
