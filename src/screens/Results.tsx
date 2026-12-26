@@ -1,3 +1,4 @@
+import { focusRate, isCleanRun, xpFor } from "../game/progress";
 import { formatDuration } from "../sessionClock";
 
 export type SessionStats = {
@@ -9,20 +10,22 @@ export type SessionStats = {
   trackedMs?: number;
 };
 
-function focusRateText(focusedMs?: number, trackedMs?: number): string {
-  if (focusedMs === undefined || !trackedMs) return "—";
-  return `${Math.round((focusedMs / trackedMs) * 100)}%`;
-}
-
 export default function Results({ stats, onFinish }: { stats: SessionStats; onFinish: () => void }) {
+  const rate = focusRate(stats.focusedMs, stats.trackedMs);
   return (
-    <main className="results">
+    // "safe" keeps the title reachable when the stats are taller than the window.
+    <main className="results" style={{ justifyContent: "safe center" }}>
       <h1>Session stats</h1>
       <dl className="stats">
         <div className="stats-hero">
           <dt>Bonks</dt>
           <dd>{stats.distractions}</dd>
-          <p>Times the meme bonked you.</p>
+          <p>{isCleanRun(stats.distractions, stats.focusedMs) ? "Clean run. Nothing bonked you." : "Times the meme bonked you."}</p>
+        </div>
+        <div style={{ gridColumn: "1 / -1" }}>
+          <dt>XP earned</dt>
+          <dd>{xpFor(stats.focusedMs ?? 0)}</dd>
+          <p>1 XP for each focused minute.</p>
         </div>
         <div>
           <dt>Focused time</dt>
@@ -31,7 +34,7 @@ export default function Results({ stats, onFinish }: { stats: SessionStats; onFi
         </div>
         <div>
           <dt>Focus rate</dt>
-          <dd>{focusRateText(stats.focusedMs, stats.trackedMs)}</dd>
+          <dd>{rate === null ? "—" : `${rate}%`}</dd>
           <p>Focused time out of the time FocusRot was watching.</p>
         </div>
         <div>
