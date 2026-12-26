@@ -1,6 +1,7 @@
 import { FaceLandmarker, FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
 import type { Classifications, NormalizedLandmark } from "@mediapipe/tasks-vision";
 import { handInFaceBox, holdLock, measureFace, shouldersNearLock, type FaceBox, type FaceSpot } from "./faceLock";
+import { gazeYaw, HEAD_WEIGHT } from "./focusState";
 
 const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm";
 const FACE_MODEL_URL =
@@ -15,12 +16,8 @@ const HAND_POINTS = [15, 16, 19, 20];
 const MIN_SHOULDER_VISIBILITY = 0.5;
 const FRAME_INTERVAL_MS = 33;
 
-// How many degrees the iris moving from the centre to the corner of the eye is worth.
-const EYE_YAW_GAIN = 170;
 // How many degrees a full eye up/down blendshape score (0 to 1) is worth.
 const EYE_PITCH_RANGE = 35;
-// How much head turn counts compared with eye movement.
-const HEAD_WEIGHT = 0.6;
 // Degrees per unit of the nose moving between the eye line and the chin.
 const HEAD_PITCH_GAIN = 150;
 // Lower values keep the face tracked when it is tilted down or partly covered.
@@ -207,7 +204,7 @@ export function trackFrames(
       const width = points[eye.right].x - left || 1;
       return (points[eye.iris].x - left) / width - 0.5;
     };
-    const eyeYaw = ((irisOffset(RIGHT_EYE) + irisOffset(LEFT_EYE)) / 2) * EYE_YAW_GAIN;
+    const eyeOffset = (irisOffset(RIGHT_EYE) + irisOffset(LEFT_EYE)) / 2;
 
     // Up/down: tilting the head down pushes the nose tip toward the chin in the image.
     const eyeLineY = (points[RIGHT_EYE.left].y + points[LEFT_EYE.right].y) / 2;
@@ -222,7 +219,7 @@ export function trackFrames(
       faceVisible: true,
       bodyVisible: true,
       handOverFace: false,
-      yaw: headYaw * HEAD_WEIGHT + eyeYaw,
+      yaw: gazeYaw(headYaw, eyeOffset),
       pitch: headPitch * HEAD_WEIGHT + eyeUp * EYE_PITCH_RANGE,
       faceBox: chosen.box,
     });
