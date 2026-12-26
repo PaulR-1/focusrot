@@ -51,6 +51,12 @@ Source: `scope.md > The Core Loop`, `scope.md > What "Working" Looks Like`, `sco
 
 FocusRot asks whether to save more than one angle. No means one look at your laptop, phone, or notebook. Yes means you can save up to three spots, then press done. Each spot keeps the same safe box: 20 degrees left or right, and 12 degrees up or down. You are on the work when your eyes are inside any saved spot.
 
+### Following you
+
+When the first countdown starts, FocusRot follows the largest face it can see and remembers its size. Anyone much smaller, like a person behind you, is ignored, even if they cross your spot. If you leave and sit back down somewhere else in view, it finds you again after you have been gone for 1 second. A new seat can change your eye angle, so the border may turn red until you recalibrate.
+
+FocusRot does not recognize who you are. Someone about your size in your seat counts as you. You chose this over face recognition, to keep the app fast.
+
 ### On-work border
 
 While your eyes stay inside a saved spot and you are in your chair, the border stays a faded haze. The first spot is green, the second blue, and the third violet. Switching spots fades over about 0.6 seconds. The face square uses that same color. One saved spot stays green.

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
-import { CameraBlockedError, loadTrackers, startCamera, stopCamera, trackFrames, type Reading } from "./faceTracking";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { CameraBlockedError, loadTrackers, startCamera, stopCamera, trackFrames, type FrameTracking, type Reading } from "./faceTracking";
 import { smoothAngle, type Angle } from "./focusState";
 
 export type TrackingStatus = "loading" | "camera-blocked" | "tracking-unavailable" | "ready";
@@ -12,6 +12,9 @@ export function useTracking(
 ) {
   const [status, setStatus] = useState<TrackingStatus>("loading");
   const [reading, setReading] = useState<Reading | null>(null);
+  const tracking = useRef<FrameTracking | null>(null);
+  const pickFace = useCallback(() => tracking.current?.pickFace(), []);
+  const releaseFace = useCallback(() => tracking.current?.releaseFace(), []);
   const callback = useRef(onReading);
   callback.current = onReading;
 
@@ -19,7 +22,6 @@ export function useTracking(
     if (!active) return;
     let cancelled = false;
     let stream: MediaStream | null = null;
-    let stopTracking = () => {};
     let smooth: Angle | null = null;
     let lastFrame = 0;
     setStatus("loading");
@@ -45,7 +47,7 @@ export function useTracking(
         const trackers = await loadTrackers();
         if (cancelled) return;
         setStatus("ready");
-        stopTracking = trackFrames(video, trackers, handle);
+        tracking.current = trackFrames(video, trackers, handle);
       } catch (err) {
         if (cancelled) return;
         setStatus(err instanceof CameraBlockedError ? "camera-blocked" : "tracking-unavailable");
@@ -54,10 +56,11 @@ export function useTracking(
 
     return () => {
       cancelled = true;
-      stopTracking();
+      tracking.current?.stop();
+      tracking.current = null;
       stopCamera(stream);
     };
   }, [active, videoRef]);
 
-  return { status, reading };
+  return { status, reading, pickFace, releaseFace };
 }
