@@ -2,6 +2,7 @@ import { FaceLandmarker, FilesetResolver, PoseLandmarker } from "@mediapipe/task
 import type { Classifications, NormalizedLandmark } from "@mediapipe/tasks-vision";
 import { handInFaceBox, measureFace, NO_LOCK, shouldersNearLock, stepLock, type FaceBox, type FaceSpot } from "./faceLock";
 import { gazeYaw, HEAD_WEIGHT } from "./focusState";
+import { startFrameLoop } from "./frameTimer.ts";
 
 const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm";
 const FACE_MODEL_URL =
@@ -151,7 +152,6 @@ export function trackFrames(
   trackers: Trackers,
   onReading: (reading: Reading) => void,
 ): FrameTracking {
-  let timerId = 0;
   let lastTime = -1;
   let lastTick = 0;
   let lock = NO_LOCK;
@@ -170,10 +170,7 @@ export function trackFrames(
     };
   };
 
-  // A timer, not animation frames: Chrome nearly stops animation frames when the
-  // window is covered or the tab is hidden, and tracking must keep running then.
   const tick = () => {
-    timerId = window.setTimeout(tick, FRAME_INTERVAL_MS);
     if (video.readyState < 2 || video.currentTime === lastTime) return;
     lastTime = video.currentTime;
     const now = performance.now();
@@ -240,9 +237,10 @@ export function trackFrames(
     });
   };
 
+  const stop = startFrameLoop(tick, FRAME_INTERVAL_MS);
   tick();
   return {
-    stop: () => clearTimeout(timerId),
+    stop,
     pickFace: () => {
       picking = true;
     },

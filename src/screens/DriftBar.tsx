@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Drift, DriftKind } from "../game/timeline";
 import { formatDuration } from "../sessionClock";
 
@@ -25,7 +26,7 @@ export default function DriftBar({ drifts, trackedMs }: { drifts?: Drift[]; trac
           <span
             key={drift.startMs}
             className={`drift-part drift--${drift.kind}`}
-            style={{ left: percent(drift.startMs), width: percent(drift.lengthMs) }}
+            style={{ "--at": percent(drift.startMs), width: percent(drift.lengthMs) } as CSSProperties}
           />
         ))}
       </div>

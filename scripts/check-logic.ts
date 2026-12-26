@@ -8,6 +8,7 @@ import { addPending, cleanNickname, onlineMemeId, subtractSent } from "../src/on
 import type { PastSession } from "../src/storage/focusDb.ts";
 import { clampTrim } from "../src/trimMedia.ts";
 import { handInFaceBox, NO_LOCK, shouldersNearLock, stepLock, type FaceBox, type FaceLock, type FaceSpot } from "../src/tracking/faceLock.ts";
+import { DEMO_GONE, demoReading } from "../src/tracking/demoGaze.ts";
 import { angleFromStored, anglesFromStored, focusState, gazeYaw, restartFocus, SAFE_COLORS, showMeme, START_FOCUS, stepFocus, type Angle, type Focus, type FocusReading } from "../src/tracking/focusState.ts";
 
 const safe = { yaw: 0, pitch: -10 };
@@ -206,6 +207,18 @@ check(
 );
 check("looking down is its own type of drift", record([[onWork, 5], [lookingDown, 3], [onWork, 5]]).drifts[0]?.kind === "looked-down");
 check("a hand over the face is not a drift", record([[onWork, 5], [handOverFace, 5], [onWork, 2]]).drifts.length === 0);
+
+const demoSafe = [{ yaw: 0, pitch: 0 }];
+const demoAt = (x: number, y: number) => demoReading(x, y, 1200, 800);
+check("the middle of the demo window is on the work", run(START_FOCUS, demoAt(600, 400), 5, demoSafe).redness === 0);
+check(
+  "the demo box is the middle half of the window",
+  [[301, 400], [899, 400], [600, 201], [600, 599]].every(([x, y]) => run(START_FOCUS, demoAt(x, y), 1, demoSafe).redness === 0) &&
+    [[299, 400], [901, 400], [600, 199], [600, 601]].every(([x, y]) => run(START_FOCUS, demoAt(x, y), 1, demoSafe).redness > 0),
+);
+const corners = [[0, 0], [1200, 0], [0, 800], [1200, 800]].map(([x, y]) => run(START_FOCUS, demoAt(x, y), 7, demoSafe).distractions);
+check("7 seconds in any corner of the demo is exactly 1 Bonk", corners.join() === "1,1,1,1", corners.join());
+check("the mouse leaving the demo window is leaving the chair", focusState(run(START_FOCUS, DEMO_GONE, 2, demoSafe)) === "left-chair");
 
 const storedSingle = angleFromStored({ yaw: 4, pitch: 5 });
 const storedList = angleFromStored([{ yaw: 1, pitch: 2 }, { yaw: 8, pitch: 9 }]);
