@@ -28,7 +28,7 @@ Source: `scope.md > The Core Loop`, `scope.md > What "Working" Looks Like`, `sco
 
 ## Screens and Layout
 
-- **Opening page.** An account menu opens Profile and Settings. A launch card shows the chosen meme and Start, plus totals for Bonks, focus time, sessions, and a day streak. Meme storage and past sessions sit below that. These stay off the session screen.
+- **Opening page.** An account menu opens Profile and Settings. A launch card shows the chosen meme and Start, plus totals for Bonks, focused time, sessions, and a day streak. The same card shows this week's rank, level, XP, and today's focused minutes against the daily goal. Meme storage and past sessions sit below that. These stay off the session screen.
 - **Calibration.** You see the ask to look at your laptop, phone, or notebook. This happens before "Session Start!"
 - **Session.** Your camera fills the screen. The only extra control is the small app-icon bubble. The border around the edges of the screen is the sign of whether you are on the work.
 - **Session end.** "Session End" shows in the same style as "Session Start!" The screen then fades through black.
@@ -91,9 +91,21 @@ Stop ends the session. The screen shows "Session End," like the start, then fade
 
 ### Session history
 
-A finished session keeps five stats. Focused time is how long your eyes were inside a saved spot. Looking away, a covered face, an empty chair, pause, open Settings, and recalibrating do not add to it. Focus rate is focused time out of the time FocusRot was watching, as a whole percent. Sessions saved before these two existed show "—" for both. Recalibrating mid-session keeps the focused time so far. Session length is how long it ran, and paused time is not included. Elapsed time is all of the time combined, including paused time. The Bonk count includes zero. On the home page those sessions also add up: total Bonks, total focus time, how many sessions, a streak of days in a row, and a bar for each of the last eight sessions.
+A finished session keeps five stats. Focused time is how long your eyes were inside a saved spot. Looking away, a covered face, an empty chair, pause, open Settings, and recalibrating do not add to it. Focus rate is focused time out of the time FocusRot was watching, as a whole percent. Sessions saved before these two existed show "—" for both. Recalibrating mid-session keeps the focused time so far. Session length is how long it ran, and paused time is not included. Elapsed time is all of the time combined, including paused time. The Bonk count includes zero. On the home page those sessions also add up: total Bonks, total focused time, how many sessions, a streak of days in a row, and a bar for each of the last eight sessions.
 
 You count one Bonk when the meme comes out. The meme comes out when the border finishes turning red and you have not come back. Looking away reaches that in about 6.4 seconds. Leaving the chair without pausing reaches it in about 3.3 seconds.
+
+### XP, ranks and the daily goal
+
+Everything here comes from the sessions saved in this browser, with no sign-in.
+
+- **XP.** 1 XP for each whole focused minute, counted from your total focused time, so leftover seconds carry over. Bonks cost nothing.
+- **Level.** Level 2 starts at 60 XP, level 3 at 180, and level 4 at 360. Each level takes 60 XP more than the one before.
+- **Rank.** Your focused time this week: Bronze from 0, Silver from 2 hours, Gold from 5, Platinum from 10, and Diamond from 20. It starts again every Monday at 00:00 UTC, which is 8:00am in Manila.
+- **Daily goal.** 15, 30, 60, or 120 focused minutes. It starts at 60. Today is your own local day.
+- **Clean run.** The stats screen says "Clean run" for a session with zero Bonks and at least 5 focused minutes.
+
+Sessions saved before focused time was counted earn 0 XP and still count for the streak. Deleting past sessions in Settings also clears XP, level, rank, and streak, and the confirm message says so.
 
 ## States and Boundaries
 
@@ -138,14 +150,15 @@ You count one Bonk when the meme comes out. The meme comes out when the border f
 - "Session End," a black fade, the session analytics, and a Finish button back to the home page.
 - Settings with the safe angle, camera status, and a way to clear saved sessions.
 - A past session that shows focused time, focus rate, session length, elapsed time, and the Bonk count, including zero.
-- Home totals for Bonks, focus time, sessions, and a day streak.
+- Home totals for Bonks, focused time, sessions, and a day streak.
+- XP, levels, weekly ranks, a daily goal, and a clean run note, all from saved sessions.
 - Meme storage, including up to 20 of your own images, so you can choose the bonk meme before a session starts.
 - That chosen meme bonking you when the border finishes turning red.
 
 ## Deferred From the POC
 
 - Extra meme-vault tools from the original writeup: random meme, custom audio uploads, text-to-speech roasts, and a friend triggering the meme. This build lets you choose a sample meme or add your own image, then that meme bonks you.
-- Points and unlockable collectibles. A day streak, total Bonks, and total focus time are on the home page. They are sums of saved sessions, not a points system.
+- Unlockable collectibles. XP and ranks were brought in on 2026-12-26.
 - Past sessions as cards. For now, each past session is a line of text.
 - Slumping and any sitting-posture score. Removed, not saved as a later feature.
 
@@ -153,7 +166,7 @@ You count one Bonk when the meme comes out. The meme comes out when the border f
 
 - Meme intensity, sound, and the larger set of vault tools. From `scope.md > Later` and the original FocusRot writeup.
 - A friend taking a snapshot of your surprised face. From `scope.md > Later`.
-- Shared rooms, phone overlays, tab tracking, points, and collectibles. From `scope.md > Later`. The day streak is already on the home page.
+- Shared rooms, phone overlays, tab tracking, and collectibles. From `scope.md > Later`. The day streak is already on the home page.
 
 ## Non-Goals
 

@@ -65,7 +65,7 @@ From `prd.md > Look and Feel` and `scope.md > Inspiration & Identity`:
 
 ### Home Screen
 
-Shows an account menu, a launch card, meme storage, and past-session text. The launch card shows the chosen meme, Start, and totals read from IndexedDB: Bonks, focus time, session count, and a day streak. The streak counts days in a row that have a saved session, and it still counts if the latest session was yesterday. The last eight sessions also draw as bars. Tapping a bar or a past-session line opens that session's stats.
+Shows an account menu, a launch card, meme storage, and past-session text. The launch card shows the chosen meme, Start, and totals read from IndexedDB: Bonks, focused time, session count, and a day streak. It also shows rank, level, XP, and today's minutes against the daily goal. The streak counts days in a row that have a saved session, and it still counts if the latest session was yesterday. The last eight sessions also draw as bars. Tapping a bar or a past-session line opens that session's stats.
 
 PRD ref: `prd.md > The Core Journey`, `prd.md > Session history`.
 
@@ -109,6 +109,12 @@ Compares the live eye angle with the safe angle. A visible face inside the safe 
 
 PRD ref: `prd.md > On-work border`, `prd.md > Leaving the work`, `prd.md > Leaving the chair`.
 
+### Game Progress
+
+`game/progress.ts` holds every game rule as plain functions over saved sessions, with no browser calls. `summarize` adds up total, week, and today, then works out XP, level, rank, and streak. Nothing is stored except the daily goal, so clearing past sessions clears the progress too. XP comes from the total focused time, so the home page can rise by 1 more than the stats screen shows for one session. Weeks are numbered from Monday 00:00 UTC. A session counts on the day and week it finished.
+
+PRD ref: `prd.md > XP, ranks and the daily goal`.
+
 ### Session Controls and Timer
 
 Runs start, pause, play, and stop. Session length excludes paused time. Elapsed time includes it. Stop saves the session once: a clock that has already ended is not saved again.
@@ -135,7 +141,8 @@ All of this lives in IndexedDB in Chrome on this laptop.
 - **Meme library:** three built-in memes with pictures and sounds, plus up to 20 you add. An added meme can include a sound or a video of at most 15 seconds. Your chosen bonk meme is saved separately.
 - **Calibration:** the safe eye angle. A list saved during the short multi-spot try is read as its first angle. Settings can delete it.
 - **Current session:** running, paused, or ended; start time; paused time; Bonk count; chosen meme.
-- **Past sessions:** session length, elapsed time, Bonk count, and optional `focusedMs` and `trackedMs`. Older sessions lack those two and show "—". The home page lists each line and sums them into Bonks, focus time, session count, and the day streak.
+- **Past sessions:** session length, elapsed time, Bonk count, and optional `focusedMs` and `trackedMs`. Older sessions lack those two and show "—". The home page lists each line and sums them into Bonks, focused time, session count, the day streak, and the game progress.
+- **Daily goal:** focused minutes, saved as `dailyGoalMinutes`. Anything other than 15, 30, 60, or 120 reads as 60.
 
 Closing Chrome keeps this data. Clearing the site's browser data removes it. Settings can delete past sessions without touching the profile, memes, or safe angle.
 
@@ -151,6 +158,8 @@ project/
 │   ├── App.tsx
 │   ├── memes.ts
 │   ├── sessionClock.ts
+│   ├── game/
+│   │   └── progress.ts
 │   ├── screens/
 │   │   ├── Home.tsx
 │   │   ├── AccountMenu.tsx

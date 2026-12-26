@@ -1,31 +1,13 @@
 import { useEffect, useState, type CSSProperties } from "react";
+import { DAILY_GOALS, goalFromStored, summarize } from "../game/progress";
 import type { Meme } from "../memes";
 import MemePreview from "./MemePreview";
 import { formatDuration } from "../sessionClock";
-import { listSessions, type PastSession } from "../storage/focusDb";
+import { getSetting, listSessions, setSetting, type PastSession } from "../storage/focusDb";
 import AccountMenu from "./AccountMenu";
 import MemeStorage from "./MemeStorage";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-
-function dayKey(time: number): string {
-  const day = new Date(time);
-  return `${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`;
-}
-
-/** Days in a row with a session, still alive if the latest one was yesterday. */
-function streakDays(sessions: PastSession[]): number {
-  const days = new Set(sessions.map((session) => dayKey(session.finishedAt)));
-  const cursor = new Date();
-  cursor.setHours(12, 0, 0, 0);
-  if (!days.has(dayKey(cursor.getTime()))) cursor.setDate(cursor.getDate() - 1);
-  let streak = 0;
-  while (days.has(dayKey(cursor.getTime()))) {
-    streak += 1;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  return streak;
-}
 
 export default function Home({
   onStart,
@@ -49,13 +31,24 @@ export default function Home({
   sessionsEpoch: number;
 }) {
   const [sessions, setSessions] = useState<PastSession[] | null>(null);
+  const [goal, setGoal] = useState(() => goalFromStored(undefined));
 
   useEffect(() => {
     listSessions().then(setSessions, () => setSessions([]));
   }, [sessionsEpoch]);
 
+  useEffect(() => {
+    getSetting<unknown>("dailyGoalMinutes").then((saved) => setGoal(goalFromStored(saved)), () => {});
+  }, []);
+
+  const changeGoal = (minutes: number) => {
+    setGoal(minutes);
+    setSetting("dailyGoalMinutes", minutes).catch(() => {});
+  };
+
   const chosen = memes.find((meme) => meme.id === chosenMemeId) ?? memes[0];
-  const focusMs = sessions?.reduce((total, session) => total + session.sessionLengthMs, 0) ?? 0;
+  const progress = sessions && summarize(sessions, Date.now());
+  const todayMinutes = Math.floor((progress?.todayFocusedMs ?? 0) / 60_000);
   const distractions = sessions?.reduce((total, session) => total + session.distractions, 0) ?? 0;
   const recent = sessions ? [...sessions].slice(0, 8).reverse() : [];
   const longest = recent.reduce((max, session) => Math.max(max, session.sessionLengthMs), 0);
@@ -88,7 +81,7 @@ export default function Home({
               </div>
               <div>
                 <dt>Focus</dt>
-                <dd>{sessions ? formatDuration(focusMs) : "—"}</dd>
+                <dd>{progress ? formatDuration(progress.totalFocusedMs) : "—"}</dd>
               </div>
               <div>
                 <dt>Sessions</dt>
@@ -96,7 +89,7 @@ export default function Home({
               </div>
               <div>
                 <dt>Streak</dt>
-                <dd>{sessions ? streakDays(sessions) : "—"}</dd>
+                <dd>{progress ? progress.streak : "—"}</dd>
               </div>
             </dl>
             {sessions && recent.length > 0 && (
@@ -107,12 +100,42 @@ export default function Home({
                     className="focus-bar"
                     style={{ "--h": longest === 0 ? "100%" : `${Math.max(18, Math.round((session.sessionLengthMs / longest) * 100))}%` } as CSSProperties}
                     onClick={() => onOpenSession(session)}
-                    aria-label={`${dateFormat.format(session.finishedAt)}, ${formatDuration(session.sessionLengthMs)} focus, ${session.distractions} ${session.distractions === 1 ? "Bonk" : "Bonks"}`}
+                    aria-label={`${dateFormat.format(session.finishedAt)}, ${formatDuration(session.sessionLengthMs)} session, ${session.distractions} ${session.distractions === 1 ? "Bonk" : "Bonks"}`}
                   />
                 ))}
               </div>
             )}
             {sessions && recent.length === 0 && <p className="muted focus-empty">Your focus shows up here after the first session.</p>}
+          </div>
+          <div className="home-focus" role="group" aria-label="Your progress">
+            <dl>
+              <div>
+                <dt>Rank this week</dt>
+                <dd>{progress ? progress.rank : "—"}</dd>
+              </div>
+              <div>
+                <dt>Level</dt>
+                <dd>{progress ? progress.level : "—"}</dd>
+              </div>
+              <div>
+                <dt>XP</dt>
+                <dd>{progress ? progress.xp : "—"}</dd>
+              </div>
+              <div>
+                <dt>Today</dt>
+                <dd>{progress ? `${todayMinutes}/${goal}` : "—"}</dd>
+              </div>
+            </dl>
+            <label className="muted">
+              {todayMinutes >= goal ? "Daily goal reached" : "Daily goal"}{" "}
+              <select value={goal} onChange={(event) => changeGoal(Number(event.target.value))}>
+                {DAILY_GOALS.map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {minutes} min
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
         </section>
 
