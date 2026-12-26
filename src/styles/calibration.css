@@ -42,6 +42,11 @@
   font-size: 18px;
 }
 
+/* Lines "Back" up with the text when it stands alone. */
+.calibration-actions .text-button:first-child {
+  padding-left: 0;
+}
+
 @media (max-width: 560px) {
   .calibration-panel {
     grid-template-columns: minmax(0, 1fr);

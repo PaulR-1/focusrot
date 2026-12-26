@@ -2,11 +2,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* "safe" keeps the title reachable when the stats are taller than the window. */
-  justify-content: safe space-between;
+  justify-content: space-between;
   gap: min(2.4vh, 20px);
   height: 100%;
-  padding: min(3.6vh, 28px) 48px;
+  padding: min(3.6vh, 28px) 32px;
   overflow: hidden auto;
 }
 
@@ -28,9 +27,11 @@
   font-size: 19px;
 }
 
-/* The same eye as Home, seen from close up. The ring is the focus rate. */
-.results-eye {
-  width: min(36vh, 290px);
+/* The same eye as Home, seen from close up. The ring is the focus rate. It gives up height so the stats fit. */
+.results > .results-eye {
+  flex: 0 1 290px;
+  min-height: 140px;
+  container-type: size;
   aspect-ratio: 1;
   padding: min(1.6vh, 12px);
   border: min(1.6vh, 12px) solid var(--lid);
@@ -47,25 +48,25 @@
   height: 78%;
   border-radius: 50%;
   background: var(--pupil);
-  font: 400 min(3.6vh, 29px) / 1.2 var(--font-display);
+  font: 400 11.5cqh / 1.2 var(--font-display);
 }
 
 .results-pupil strong {
-  font-size: min(13vh, 106px);
+  font-size: 42cqh;
   font-weight: 400;
   line-height: 0.9;
 }
 
 /* Four digits still fit in the pupil. */
 .results-pupil strong[data-long] {
-  font-size: min(7vh, 58px);
+  font-size: 23cqh;
 }
 
 .stats {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  gap: 24px;
+  gap: 16px;
   width: 100%;
   max-width: 1500px;
   margin: 0;
@@ -92,12 +93,13 @@
 .stats .stats-help {
   order: 3;
   color: var(--ink-muted);
-  font: 400 16px/1.35 var(--font-body);
+  font: 400 min(16px, 2.8vh) / 1.35 var(--font-body);
+  text-wrap: balance;
 }
 
 .finish-button {
   width: 320px;
-  height: min(12.5vh, 92px);
+  height: min(11vh, 92px);
   border: 0;
   border-radius: 999px;
   background: var(--accent);

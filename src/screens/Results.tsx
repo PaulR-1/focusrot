@@ -33,7 +33,7 @@ export default function Results({ stats, demo, onFinish }: { stats: SessionStats
       </div>
       <p className="results-note">
         {isCleanRun(stats.distractions, stats.focusedMs) ? "Clean run. Nothing bonked you." : "Times the meme bonked you."}
-        {demo && " Demo run. Nothing was saved."}
+        {demo && <strong> Demo run. Nothing was saved.</strong>}
       </p>
       <dl className="stats">
         {!demo && (
