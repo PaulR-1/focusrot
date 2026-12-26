@@ -207,7 +207,7 @@ export default function Settings({
                 <strong>Past sessions</strong>
                 <p className="muted">Deletes every saved session from this browser.</p>
               </div>
-              <button className="pill-button pill-button--danger settings-clear" data-sound="drop" onClick={() => setConfirm("sessions")}>
+              <button className="pill-button pill-button--danger" data-sound="drop" onClick={() => setConfirm("sessions")}>
                 Clear
               </button>
             </div>

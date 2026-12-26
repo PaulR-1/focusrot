@@ -277,7 +277,7 @@ export default function Profile({
         </label>
 
         <div className="profile-favourite">
-          <span className="muted">Favourite meme</span>
+          <span>Favourite meme</span>
           <p className="muted">A display only. It does not pick the meme that bonks you.</p>
           <div className="profile-favourite-pick">
             {favourite && <MemePreview meme={favourite} />}
@@ -302,7 +302,7 @@ export default function Profile({
           </div>
         </div>
 
-        <dl className="stats">
+        <dl className="profile-stats">
           <div>
             <dt>Rank this week</dt>
             <dd>{progress ? progress.rank : "—"}</dd>
@@ -311,7 +311,7 @@ export default function Profile({
             <dt>Streak</dt>
             <dd>{progress ? progress.streak : "—"}</dd>
           </div>
-          <div style={{ gridColumn: "1 / -1" }}>
+          <div>
             <dt>Total focused time</dt>
             <dd>{progress ? formatDuration(progress.totalFocusedMs) : "—"}</dd>
           </div>
