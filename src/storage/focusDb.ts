@@ -9,6 +9,9 @@ export type PastSession = {
   sessionLengthMs: number;
   elapsedMs: number;
   distractions: number;
+  /** Missing on sessions saved before focused time was counted. */
+  focusedMs?: number;
+  trackedMs?: number;
 };
 
 export type SettingKey = "chosenMemeId" | "calibration" | "profile" | "customMemes" | "memeVolume" | "ambientVolume";
