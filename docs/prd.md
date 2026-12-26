@@ -49,7 +49,7 @@ Source: `scope.md > The Core Loop`, `scope.md > What "Working" Looks Like`, `sco
 
 ### Calibration
 
-FocusRot asks whether to save more than one angle. No means one look at your laptop, phone, or notebook. Yes means you can save up to three spots, then press done. Each spot keeps the same safe box: 15 degrees left or right, and 12 degrees up or down. You are on the work when your eyes are inside any saved spot.
+FocusRot asks whether to save more than one angle. No means one look at your laptop, phone, or notebook. Yes means you can save up to three spots, then press done. Each spot keeps the same safe box: 20 degrees left or right, and 12 degrees up or down. You are on the work when your eyes are inside any saved spot.
 
 ### On-work border
 

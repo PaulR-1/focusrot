@@ -1,25 +1,23 @@
 # Suggestions
 
-Not applied. The running app still uses one safe angle, a 15° by 12° box, and a green border. The 3 second meme wait is already in the app and is not part of these suggestions.
+Ideas that came up while building, and what happened to them.
 
 ## On-screen look
 
-Looking at the laptop, a little off the saved angle, currently turns the border red. The saved angle is one direction. Left/right gaze counts the iris very strongly (`EYE_YAW_GAIN` is 170 in `src/tracking/faceTracking.ts`), so a small slide of the eye across the screen is already more than the 15° limit in `src/tracking/focusState.ts`.
+Done, with different values. The border turned red while you were still looking at your laptop. A webcam measurement on 2026-12-26 showed the problem was only left/right, so up/down did not change.
 
-Apply both, then recalibrate while looking at the part of the screen you actually use.
+| What | Before | First suggestion | Now |
+| --- | --- | --- | --- |
+| Left/right safe box (`yawTolerance`) | 15° | 30° | 20° |
+| Iris left/right weight (`EYE_YAW_GAIN`) | 170 | 80 | 100 |
+| Up/down safe box (`pitchTolerance`) | 12° | 20° | 12° |
+| Eye up/down range (`EYE_PITCH_RANGE`) | 35 | 16 | 35 |
 
-| What | Now | Suggested |
-| --- | --- | --- |
-| Left/right safe box (`yawTolerance`) | 15° | 30° |
-| Up/down safe box (`pitchTolerance`) | 12° | 20° |
-| Iris left/right weight (`EYE_YAW_GAIN`) | 170 | 80 |
-| Eye up/down range (`EYE_PITCH_RANGE`) | 35 | 16 |
-
-Leave these as they are: look-away about 6.4 seconds to full red, return to green about 2.4 seconds, left-the-chair timing, and the 3 second meme wait. A head turn toward a phone should still leave the box and reach red.
+With these values the edges of the screen read as about 15° and a phone beside the laptop starts near 33°. The first suggestion would also have let a look down at a notebook stay green.
 
 ## Several saved angles
 
-Optional, and separate from the box above. Calibration asks whether to save more than one angle.
+Built, except **Use saved angles**: starting a session always calibrates again. This is the original description.
 
 - **No.** One countdown and one sample, same as today. The border stays green.
 - **Yes.** Calibrate a spot, then **Add another** or **Done**. Stop at 3. Done needs at least one spot.

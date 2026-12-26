@@ -33,8 +33,8 @@ export type Focus = {
 export type Rgb = { r: number; g: number; b: number };
 
 export const FOCUS_SETTINGS = {
-  /** Degrees left/right of the safe angle that still count as on the work. */
-  yawTolerance: 15,
+  /** Degrees left/right of the safe angle that still count as on the work. Measured on a laptop: the screen reaches about 15, a phone beside it starts near 33. */
+  yawTolerance: 20,
   /** Degrees up/down of the safe angle that still count as on the work. */
   pitchTolerance: 12,
   /** Seconds of looking away to go from fully green to fully red. 25% faster than the earlier 8 seconds, so the Bonk count arrives sooner. */
@@ -54,6 +54,16 @@ export const FOCUS_SETTINGS = {
 };
 
 export const MAX_SAVED_ANGLES = 3;
+
+/** How many degrees the iris moving across the whole width of the eye is worth. */
+const EYE_YAW_GAIN = 100;
+/** How much head movement counts compared with eye movement. */
+export const HEAD_WEIGHT = 0.6;
+
+/** Left/right gaze in degrees. `irisOffset` is the iris position across the eye, 0 at the centre and 0.5 at a corner. */
+export function gazeYaw(headYaw: number, irisOffset: number): number {
+  return headYaw * HEAD_WEIGHT + irisOffset * EYE_YAW_GAIN;
+}
 
 function hsl(h: number, s: number, l: number): Rgb {
   const c = (1 - Math.abs(2 * l - 1)) * s;
