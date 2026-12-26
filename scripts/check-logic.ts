@@ -3,7 +3,7 @@ import { memeIsTooLong } from "../src/memes.ts";
 import { nextPresence } from "../src/screens/usePresence.ts";
 import { clampTrim } from "../src/trimMedia.ts";
 import { handInFaceBox, NO_LOCK, shouldersNearLock, stepLock, type FaceBox, type FaceLock, type FaceSpot } from "../src/tracking/faceLock.ts";
-import { angleFromStored, anglesFromStored, focusState, gazeYaw, SAFE_COLORS, showMeme, START_FOCUS, stepFocus, type Angle, type Focus, type FocusReading } from "../src/tracking/focusState.ts";
+import { angleFromStored, anglesFromStored, focusState, gazeYaw, restartFocus, SAFE_COLORS, showMeme, START_FOCUS, stepFocus, type Angle, type Focus, type FocusReading } from "../src/tracking/focusState.ts";
 
 const safe = { yaw: 0, pitch: -10 };
 const onWork = { faceVisible: true, bodyVisible: true, handOverFace: false, yaw: 3, pitch: -8 };
@@ -86,6 +86,33 @@ const second = run(run(bonk, onWork, 5), lookingAway, 10);
 check("coming back fully then looking away again counts a second", second.distractions === 2, `${second.distractions}`);
 check("meme hides once you look back", !showMeme(run(bonk, onWork, 0.1)));
 check("leaving the chair counts as a distraction too", run(START_FOCUS, leftChair, 10).distractions === 1);
+
+const near = (ms: number, wanted: number) => Math.abs(ms - wanted) <= 50;
+const times = (f: Focus) => `${Math.round(f.focusedMs)} of ${Math.round(f.trackedMs)} ms`;
+const worked = run(START_FOCUS, onWork, 10);
+check("time on the work counts as focused and tracked", near(worked.focusedMs, 10_000) && near(worked.trackedMs, 10_000), times(worked));
+const unfocused: [string, FocusReading][] = [
+  ["looking away", lookingAway],
+  ["leaving the chair", leftChair],
+  ["a covered face", handOverFace],
+  ["looking down", lookingDown],
+];
+for (const [name, reading] of unfocused) {
+  const f = run(START_FOCUS, reading, 10);
+  check(`${name} is tracked but not focused`, f.focusedMs === 0 && near(f.trackedMs, 10_000), times(f));
+}
+const beforeRestart = run(worked, lookingAway, 10);
+const restarted = restartFocus(beforeRestart);
+check(
+  "recalibrating keeps the Bonks and both times",
+  beforeRestart.distractions === 1 &&
+    beforeRestart.focusedMs > 0 &&
+    restarted.distractions === 1 &&
+    restarted.focusedMs === beforeRestart.focusedMs &&
+    restarted.trackedMs === beforeRestart.trackedMs,
+  times(restarted),
+);
+check("recalibrating returns the border to green", beforeRestart.redness === 1 && restarted.redness === 0 && !restarted.bonked);
 
 const yawEdge = { faceVisible: true, bodyVisible: true, handOverFace: false, yaw: safe.yaw + 20, pitch: safe.pitch };
 const yawPast = { ...yawEdge, yaw: safe.yaw + 21 };

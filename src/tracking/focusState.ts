@@ -19,6 +19,10 @@ export type Focus = {
   /** The meme already bonked for this look-away; cleared once the border is fully green again. */
   bonked: boolean;
   distractions: number;
+  /** Time spent with the eyes inside a saved spot. */
+  focusedMs: number;
+  /** All time counted while tracking was on, focused or not. */
+  trackedMs: number;
   /** The meme is on screen. A flicker cannot turn this back on until `memeGap` runs out. */
   memeVisible: boolean;
   /** Seconds left before the meme may appear again. Counts down from the moment it appears. */
@@ -85,11 +89,18 @@ export const START_FOCUS: Focus = {
   faceHidden: false,
   bonked: false,
   distractions: 0,
+  focusedMs: 0,
+  trackedMs: 0,
   memeVisible: false,
   memeGap: 0,
   activeIndex: 0,
   border: SAFE_COLORS[0],
 };
+
+/** A fresh start after recalibrating mid-session. The session's totals carry on. */
+export function restartFocus(focus: Focus): Focus {
+  return { ...START_FOCUS, distractions: focus.distractions, focusedMs: focus.focusedMs, trackedMs: focus.trackedMs };
+}
 
 export function averageAngle(angles: Angle[]): Angle {
   const n = angles.length || 1;
@@ -211,6 +222,8 @@ export function stepFocus(focus: Focus, reading: FocusReading, safes: Angle[], s
     faceHidden: handOverFace,
     bonked: bonkNow || (focus.bonked && redness > 0),
     distractions: focus.distractions + (bonkNow ? 1 : 0),
+    focusedMs: focus.focusedMs + (onAngle ? seconds * 1000 : 0),
+    trackedMs: focus.trackedMs + seconds * 1000,
     memeVisible,
     memeGap,
     activeIndex,

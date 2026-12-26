@@ -23,7 +23,7 @@ Source: `scope.md > The Core Loop`, `scope.md > What "Working" Looks Like`, `sco
 8. If you leave your chair, the border turns red faster than it does when your eyes look away.
 9. You can click the app icon to stop the session, pause the session, or open settings.
 10. When you stop, the session ends. The screen shows "Session End," like "Session Start!" Then the screen fades through black.
-11. You see the session analytics: session length, elapsed time, and how many times you got distracted. Session length leaves out paused time. Elapsed time includes paused time. A button says Finish.
+11. You see the session analytics: focused time, focus rate, session length, elapsed time, and how many times you got distracted. The session is already saved by now. Session length leaves out paused time. Elapsed time includes paused time. A button says Finish.
 12. You press Finish. You return to the home page. The finished session is a line of text there. You can tap it to open those same stats.
 
 ## Screens and Layout
@@ -32,7 +32,7 @@ Source: `scope.md > The Core Loop`, `scope.md > What "Working" Looks Like`, `sco
 - **Calibration.** You see the ask to look at your laptop, phone, or notebook. This happens before "Session Start!"
 - **Session.** Your camera fills the screen. The only extra control is the small app-icon bubble. The border around the edges of the screen is the sign of whether you are on the work.
 - **Session end.** "Session End" shows in the same style as "Session Start!" The screen then fades through black.
-- **Session analytics.** You see session length, elapsed time, and the Bonk count. A Finish button takes you back to the home page.
+- **Session analytics.** You see focused time, focus rate, session length, elapsed time, and the Bonk count. A Finish button takes you back to the home page.
 - **Past session.** On the home page, each past session is a line of text you tap to open those same stats. Cards wait for later. The first time, when there is no past session, that spot shows "Nothing here yet" and a hint to press start.
 
 ## Look and Feel
@@ -87,11 +87,11 @@ Settings opens from the account menu and from the session bubble. The safe angle
 
 Pause shows the words "Session Pause" in the same font as "Session Start!" That screen stays until you unpause. The pause button’s place shows a play button. You press play to unpause.
 
-Stop ends the session. The screen shows "Session End," like the start, then fades through black. The next screen shows the session analytics: session length, elapsed time, and distraction count. You press Finish and return to the home page.
+Stop ends the session. The screen shows "Session End," like the start, then fades through black. The session is saved the moment you press Stop, so closing the tab after that loses nothing. The next screen shows the session analytics: focused time, focus rate, session length, elapsed time, and distraction count. You press Finish and return to the home page.
 
 ### Session history
 
-A finished session keeps three stats. Session length is how long it ran, and paused time is not included. Elapsed time is all of the time combined, including paused time. The Bonk count includes zero. On the home page those sessions also add up: total Bonks, total focus time, how many sessions, a streak of days in a row, and a bar for each of the last eight sessions.
+A finished session keeps five stats. Focused time is how long your eyes were inside a saved spot. Looking away, a covered face, an empty chair, pause, open Settings, and recalibrating do not add to it. Focus rate is focused time out of the time FocusRot was watching, as a whole percent. Sessions saved before these two existed show "—" for both. Recalibrating mid-session keeps the focused time so far. Session length is how long it ran, and paused time is not included. Elapsed time is all of the time combined, including paused time. The Bonk count includes zero. On the home page those sessions also add up: total Bonks, total focus time, how many sessions, a streak of days in a row, and a bar for each of the last eight sessions.
 
 You count one Bonk when the meme comes out. The meme comes out when the border finishes turning red and you have not come back. Looking away reaches that in about 6.4 seconds. Leaving the chair without pausing reaches it in about 3.3 seconds.
 
@@ -123,7 +123,7 @@ You count one Bonk when the meme comes out. The meme comes out when the border f
 - Profile shows a name, a profile photo, and a favourite meme. The favourite meme is a display. It does not pick the meme for today's session. The name and photo open from the account menu.
 - There are sample memes, and you can add up to 20 of your own images. Before a session starts, you choose which one will bonk you. Adding your own image was brought in with the home-screen polish. Random choice, custom audio, and text-to-speech stay out.
 - The chosen meme bonks you when the border finishes turning red. It does not bonk the instant you look away. You already answered this. One distraction is counted then.
-- Stop shows "Session End," then a black fade, then the session analytics and a Finish button. Finish returns to the home page. The analytics are the three stats you already chose: session length, elapsed time, and distraction count.
+- Stop shows "Session End," then a black fade, then the session analytics and a Finish button. Finish returns to the home page. The analytics are focused time, focus rate, session length, elapsed time, and distraction count. The session is saved on Stop, not on Finish.
 
 ## What We're Building
 
@@ -137,7 +137,7 @@ You count one Bonk when the meme comes out. The meme comes out when the border f
 - A way to stop the session, pause it, and resume it with the play button.
 - "Session End," a black fade, the session analytics, and a Finish button back to the home page.
 - Settings with the safe angle, camera status, and a way to clear saved sessions.
-- A past session that shows session length, elapsed time, and the Bonk count, including zero.
+- A past session that shows focused time, focus rate, session length, elapsed time, and the Bonk count, including zero.
 - Home totals for Bonks, focus time, sessions, and a day streak.
 - Meme storage, including up to 20 of your own images, so you can choose the bonk meme before a session starts.
 - That chosen meme bonking you when the border finishes turning red.
@@ -173,7 +173,7 @@ You count one Bonk when the meme comes out. The meme comes out when the border f
 - [ ] If you do not come back, the border finishes turning red, the chosen meme bonks you, and the distraction count goes up by one. The meme waits 3 seconds before it can pop again.
 - [ ] If you leave your chair, the border turns red faster than a look away.
 - [ ] Pause shows "Session Pause" until you press play. Paused time is left out of session length and included in elapsed time.
-- [ ] Stop shows "Session End," fades through black, then shows session length, elapsed time, and the distraction count. Finish returns to the home page, and the session appears as a line of text.
+- [ ] Stop shows "Session End," fades through black, then shows focused time, focus rate, session length, elapsed time, and the distraction count. The session is saved even if you close the tab there. Finish returns to the home page, and the session appears as a line of text.
 
 ## Open Questions
 
