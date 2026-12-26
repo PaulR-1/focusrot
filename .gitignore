@@ -11,3 +11,6 @@ dist/
 
 # Personal comments and decisions log, kept local
 /docs/comments.md
+
+# Firebase deploy cache
+.firebase/
