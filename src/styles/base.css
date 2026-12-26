@@ -1,0 +1,163 @@
+/* Page, buttons and small parts that every screen shares. */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.4;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 4px solid var(--lid);
+  outline-offset: 4px;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.menu-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.pill-button {
+  min-height: 44px;
+  padding: 0.4rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: none;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.pill-button:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--accent-ink);
+}
+
+.pill-button--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.pill-button--primary:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.pill-button--danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.pill-button--danger:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.text-button {
+  min-height: 44px;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--lid);
+  font-weight: 600;
+}
+
+.text-button:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.text-button--danger {
+  color: var(--danger-text);
+}
+
+/* The account menu on Home and the bubble menu in a session. */
+.menu-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 24px;
+  background: var(--bg);
+  transform-origin: top right;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.menu-card button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+}
+
+.menu-card button:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Inside the item, so the ring stays clear of the card's edge. */
+.menu-card button:focus-visible {
+  outline-offset: -4px;
+}
+
+.menu-card[data-phase="starting"],
+.menu-card[data-phase="ending"] {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-card,
+  .menu-card[data-phase] {
+    transform: none;
+    transition: opacity 150ms linear;
+  }
+}

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { MEME_FADE_MS } from "../memeSound";
 import type { Meme } from "../memes";
-import { borderShadow, showMeme, type Focus } from "../tracking/focusState";
+import { rgba, showMeme, type Focus } from "../tracking/focusState";
 import MemeBonk from "./MemeBonk";
 import { usePresence } from "./usePresence";
 
@@ -72,16 +72,13 @@ export default function Session({
     return () => window.removeEventListener("keydown", onKey);
   }, [showMenu, paused]);
 
+  const liveColor = { "--focus": rgba(focus.border, 1) } as CSSProperties;
+
   return (
     <>
-      <div
-        className="focus-border"
-        style={{
-          boxShadow: borderShadow(focus.border),
-        }}
-      />
+      <div className="focus-border" style={liveColor} />
       {memeHeld && <MemeBonk meme={meme} leaving={memeLeaving} />}
-      <div className="bubble">
+      <div className="bubble" style={liveColor}>
         <button
           className="bubble-icon"
           data-sound={!paused && menuOpen ? "drop" : undefined}
@@ -91,10 +88,10 @@ export default function Session({
           aria-label="Session controls"
           aria-expanded={showMenu}
         >
-          <img src="/focusrot-logo.png" alt="" />
+          <span aria-hidden="true" />
         </button>
         {menuPresence.mounted && (
-          <div className="bubble-menu" data-phase={menuPresence.phase} onTransitionEnd={menuPresence.onTransitionEnd}>
+          <div className="menu-card" data-phase={menuPresence.phase} onTransitionEnd={menuPresence.onTransitionEnd}>
             {paused ? (
               <button
                 autoFocus

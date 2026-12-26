@@ -1,0 +1,172 @@
+/* "Session Start!", "Session Pause" and "Session End". */
+.title-card {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: min(3vh, 24px);
+  background: var(--pupil);
+  animation: title-fade-out 2.2s ease-in forwards;
+}
+
+.title-card img {
+  height: min(38vh, 340px);
+  animation: title-words 2.2s ease-in-out forwards;
+}
+
+.big-title {
+  margin: 0;
+  font: 400 min(12vw, 22vh) / 1 var(--font-display);
+  text-align: center;
+  animation: title-words 2.2s ease-in-out forwards;
+}
+
+.title-card--end {
+  animation: title-fade-in 0.5s ease-out;
+}
+
+.title-card--still {
+  background: rgb(10 12 34 / 0.88);
+}
+
+.title-card--still,
+.title-card--still img,
+.title-card--still .big-title {
+  animation: none;
+}
+
+@keyframes title-words {
+  0% { opacity: 0; transform: scale(0.9); }
+  20% { opacity: 1; transform: scale(1); }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes title-fade-out {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes title-fade-in {
+  0% { opacity: 0; }
+}
+
+/* Bonk: the eye goes red and the meme is its pupil. */
+.meme-bonk {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--danger);
+  pointer-events: none;
+  transition: opacity 400ms linear;
+}
+
+.meme-bonk--leaving {
+  opacity: 0;
+}
+
+.bonk-eye {
+  --eye-line: var(--pupil);
+  width: min(76vw, 130vh);
+  margin-top: -7vh;
+  animation: bonk 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.bonk-eye img,
+.bonk-eye video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 14px solid var(--pupil);
+  border-radius: 50%;
+  background: var(--pupil);
+  object-fit: cover;
+  object-position: 50% 10%;
+}
+
+.meme-flash,
+.meme-bubbles {
+  position: absolute;
+  inset: 0;
+}
+
+.meme-bubbles span {
+  position: absolute;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: rgb(255 253 245 / 0.35);
+  animation: bubble-rise 1.15s ease-out forwards;
+}
+
+.meme-flash {
+  background: var(--ink);
+  animation: meme-flash 0.7s ease-out forwards;
+}
+
+.meme-bonk-word {
+  position: absolute;
+  inset: auto 0 1vh;
+  margin: 0;
+  color: var(--ink);
+  font: 400 min(20vw, 28vh) / 1 var(--font-display);
+  text-align: center;
+  white-space: nowrap;
+  -webkit-text-stroke: 22px var(--pupil);
+  paint-order: stroke fill;
+  animation: bonk-word 0.95s ease-out forwards;
+}
+
+@keyframes bubble-rise {
+  0% { opacity: 1; transform: scale(0.15); }
+  100% { opacity: 0; transform: translateY(-78vh) scale(1.35); }
+}
+
+@keyframes meme-flash {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes bonk-word {
+  0% { opacity: 0; transform: scale(0.55); }
+  18% { opacity: 1; transform: scale(1.06); }
+  62% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+@keyframes bonk {
+  0% { transform: scale(0.2); }
+  60% { transform: scale(1.08); }
+  100% { transform: none; }
+}
+
+@keyframes still-word {
+  0%, 62% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* The word and the flash must still end, because the screen removes them when their animation does. */
+@media (prefers-reduced-motion: reduce) {
+  .title-card img,
+  .title-card .big-title,
+  .bonk-eye {
+    animation: none;
+  }
+
+  .meme-bubbles {
+    display: none;
+  }
+
+  .meme-bonk-word {
+    animation-name: still-word;
+  }
+
+  .meme-flash {
+    animation-duration: 0.15s;
+  }
+}

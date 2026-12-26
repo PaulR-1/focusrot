@@ -60,25 +60,18 @@ export default function AccountMenu({
     <>
       <div className="account" ref={accountRef}>
         <button
-          className="account-button"
+          className="home-link"
           data-sound={open ? "drop" : undefined}
           onClick={() => setOpen((value) => !value)}
-          aria-label="Account menu"
           aria-haspopup="menu"
           aria-expanded={open}
         >
-          {profile.photo ? (
-            <img src={profile.photo} alt="" />
-          ) : (
-            <MenuIcon>
-              <circle cx="12" cy="8" r="3.25" />
-              <path d="M5.5 19.25c1.15-2.9 3.35-4.35 6.5-4.35s5.35 1.45 6.5 4.35" />
-            </MenuIcon>
-          )}
+          {profile.photo && <img src={profile.photo} alt="" />}
+          Account
         </button>
         {menuPresence.mounted && (
           <div
-            className="account-menu"
+            className="account-menu menu-card"
             role="menu"
             ref={menuRef}
             data-phase={menuPresence.phase}

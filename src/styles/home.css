@@ -1,0 +1,437 @@
+/* The eye itself. The Bonk in cards.css uses it too. */
+.eye {
+  position: relative;
+  aspect-ratio: 900 / 480;
+}
+
+.eye-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 20;
+}
+
+.eye-lashes {
+  fill: none;
+  stroke: var(--eye-line, var(--lid));
+}
+
+.eye-white {
+  fill: var(--ink);
+  stroke: var(--eye-line, var(--lid));
+}
+
+.eye-veins {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 7;
+}
+
+.eye-middle {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  height: 84%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+
+.home {
+  height: 100%;
+  overflow: hidden auto;
+}
+
+/* The first screen: exactly one window tall. */
+.home-stage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 500px;
+}
+
+.home-header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 36px 0;
+}
+
+.home-header h1 {
+  margin: 0 auto 0 0;
+  font: 400 30px/1 var(--font-display);
+}
+
+.home-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.home-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.3em;
+}
+
+.home-link img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.home-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 2vh;
+}
+
+.home-eye {
+  position: relative;
+  width: min(66vw, 112vh);
+}
+
+/* Fills up as you reach today's goal. */
+.goal-ring {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring) 0 var(--part), var(--ring-track) var(--part) 100%);
+}
+
+.iris {
+  display: grid;
+  place-items: center;
+  width: 84%;
+  height: 84%;
+  border-radius: 50%;
+  background: var(--iris);
+}
+
+.home-start {
+  position: relative;
+  width: 74%;
+  height: 74%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pupil);
+  color: var(--ink);
+  font: 400 min(9vh, 5.4vw) / 1 var(--font-display);
+  transition: transform 200ms var(--ease-out);
+}
+
+/* The light in the pupil. */
+.home-start::after {
+  content: "";
+  position: absolute;
+  top: 20%;
+  left: 62%;
+  width: 13%;
+  height: 13%;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.home-start:hover {
+  transform: scale(1.06);
+}
+
+.home-start:active {
+  transform: scale(0.96);
+}
+
+.home-try {
+  position: absolute;
+  top: 86%;
+  left: 81%;
+  white-space: nowrap;
+}
+
+.home-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 32px;
+  padding: 0 36px min(3.6vh, 28px);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.home-footer p {
+  margin: 0;
+}
+
+.home-footer .text-button {
+  min-height: 28px;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.home-meme {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.home-meme img,
+.home-meme video {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--surface);
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.home-meme > div {
+  min-width: 0;
+}
+
+.home-meme strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-today {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.home-goal {
+  font: 400 min(5.2vh, 40px) / 1.15 var(--font-display);
+}
+
+.home-goal select {
+  border: 0;
+  border-bottom: 3px solid var(--iris);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.home-goal option {
+  font-family: var(--font-body);
+  font-size: 18px;
+}
+
+.home-progress {
+  padding-top: 8px;
+  font-size: 19px;
+}
+
+.home-last {
+  text-align: right;
+}
+
+/* Below the first screen: memes and past sessions. */
+.home-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 40px 72px;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 48px 36px 56px;
+}
+
+.home-section h2 {
+  margin: 0 0 0.4rem;
+  font: 400 40px/1.1 var(--font-display);
+  scroll-margin-top: 28px;
+}
+
+.home-section h2:focus {
+  outline: none;
+}
+
+.home-section > p {
+  margin: 0;
+  font-size: 17px;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 36px;
+  margin: 1rem 0 0;
+}
+
+.totals div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.totals dt {
+  font-weight: 600;
+}
+
+.totals dd {
+  margin: 0;
+  font: 400 40px/1.1 var(--font-display);
+}
+
+.focus-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 96px;
+  margin-top: 1.25rem;
+}
+
+.focus-bar {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  max-width: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.focus-bar::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--h);
+  border-radius: 10px 10px 0 0;
+  background: var(--ring);
+}
+
+.focus-bar:last-child::before,
+.focus-bar:hover::before {
+  background: var(--iris);
+}
+
+.session-list {
+  max-height: 27rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  overflow: auto;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+.session-list button {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  padding: 0 4px;
+  border: 0;
+  border-top: 2px solid var(--line);
+  background: none;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.session-list button:hover {
+  color: var(--accent);
+}
+
+.session-list button:focus-visible {
+  outline-offset: -4px;
+}
+
+.session-list strong {
+  font-weight: 700;
+}
+
+.account {
+  position: relative;
+}
+
+.account-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+}
+
+.account-name {
+  max-width: 14rem;
+  margin: 0;
+  padding: 0.5rem 1rem 0.25rem;
+  overflow: hidden;
+  color: var(--ink-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .home-stage {
+    height: auto;
+    min-height: 100%;
+    gap: 24px;
+  }
+
+  .home-header {
+    padding-inline: 20px;
+  }
+
+  .home-main {
+    padding-block: 40px 64px;
+  }
+
+  .home-eye {
+    width: min(88vw, 100vh);
+  }
+
+  .home-start {
+    font-size: min(9vh, 7vw);
+  }
+
+  .home-try {
+    top: 104%;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .home-footer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding-inline: 20px;
+  }
+
+  .home-today {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+
+  .home-more {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-start,
+  .home-start:hover,
+  .home-start:active {
+    transform: none;
+    transition: none;
+  }
+}
