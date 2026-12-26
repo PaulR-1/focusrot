@@ -1,0 +1,27 @@
+:root {
+  --bg: #12163a;
+  --surface: #1d2254;
+  --ink: #fffdf5;
+  --ink-muted: #c9cdf0;
+  --line: #454b8a;
+  --accent: #92ff5f;
+  --accent-ink: #0a0c22;
+  --danger: #f03a3a;
+  --radius: 28px;
+  --font-display: "Bagel Fat One", system-ui, sans-serif;
+  --font-body: "Onest", system-ui, sans-serif;
+  --focused: #92ff5f;
+  --drift-away: #f03a3a;
+  --drift-down: #ff8db4;
+  --drift-chair: #c9cdf0;
+
+  /* The eye */
+  --lid: #ff8db4;
+  --iris: #92ff5f;
+  --ring: #1f9e3a;
+  --ring-track: #cfe9c4;
+  --pupil: #0a0c22;
+  /* Red that stays readable as small text on the night colours. */
+  --danger-text: #ff9c9c;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}

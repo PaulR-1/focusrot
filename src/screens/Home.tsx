@@ -7,14 +7,29 @@ import MemePreview from "./MemePreview";
 import { formatDuration } from "../sessionClock";
 import { getSetting, listSessions, setSetting, type PastSession } from "../storage/focusDb";
 import AccountMenu from "./AccountMenu";
+import Eye from "./Eye";
 import Leaderboard from "./Leaderboard";
 import MemeStorage from "./MemeStorage";
 import { usePresence } from "./usePresence";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
+const bonksText = (bonks: number) => `${bonks} ${bonks === 1 ? "Bonk" : "Bonks"}`;
+
+const sessionLabel = (session: PastSession) =>
+  `${dateFormat.format(session.finishedAt)}, ${formatDuration(session.sessionLengthMs)} session, ${bonksText(session.distractions)}`;
+
+/** Scrolls to a section below the first screen, and moves the keyboard there too. */
+function goTo(id: "memes" | "sessions") {
+  const heading = document.getElementById(id);
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  heading?.focus({ preventScroll: true });
+  heading?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+}
+
 export default function Home({
   onStart,
+  onStartDemo,
   memes,
   chosenMemeId,
   onChooseMeme,
@@ -26,6 +41,7 @@ export default function Home({
   account,
 }: {
   onStart: () => void;
+  onStartDemo: () => void;
   memes: Meme[];
   chosenMemeId: string;
   onChooseMeme: (id: string) => void;
@@ -58,52 +74,109 @@ export default function Home({
   const progress = sessions && withOnline(summarize(sessions, Date.now()), account ?? null);
   const todayMinutes = Math.floor((progress?.todayFocusedMs ?? 0) / 60_000);
   const distractions = sessions?.reduce((total, session) => total + session.distractions, 0) ?? 0;
+  const last = sessions?.[0];
   const recent = sessions ? [...sessions].slice(0, 8).reverse() : [];
   const longest = recent.reduce((max, session) => Math.max(max, session.sessionLengthMs), 0);
 
   return (
     <main className="home">
-      <div className="home-body">
+      <div className="home-stage">
         <header className="home-header">
-          <img className="app-icon" src="/focusrot-logo.png" alt="" />
           <h1>FocusRot</h1>
-          <button className="pill-button" style={{ marginLeft: "auto" }} onClick={() => setBoardOpen(true)}>
+          <button className="home-link" onClick={() => setBoardOpen(true)}>
             Leaderboard
           </button>
           <AccountMenu memes={memes} onOpenSettings={onOpenSettings} account={account} progress={progress} />
         </header>
 
-        <section className="home-card home-launch" aria-label="Start session">
-          <div className="home-launch-main">
-            {chosen && <MemePreview className="home-launch-meme" meme={chosen} />}
-            <div className="home-launch-copy">
-              <p className="muted">Chosen meme</p>
-              <strong>{chosen?.name ?? "Meme"}</strong>
-            </div>
-            <button className="start-button" onClick={onStart}>
-              Start
+        <section className="home-main" aria-label="Start session">
+          <div className="home-eye">
+            <Eye>
+              <div className="goal-ring" style={{ "--part": `${Math.min(100, (todayMinutes / goal) * 100)}%` } as CSSProperties}>
+                <div className="iris">
+                  <button className="home-start" onClick={onStart}>
+                    Start
+                  </button>
+                </div>
+              </div>
+            </Eye>
+            <button className="pill-button home-try" onClick={onStartDemo}>
+              Try without camera
             </button>
           </div>
-          <div className="home-focus">
-            <dl>
-              <div className="home-focus-bonks">
-                <dt>Bonks</dt>
-                <dd>{sessions ? distractions : "—"}</dd>
-              </div>
-              <div>
-                <dt>Focus</dt>
-                <dd>{progress ? formatDuration(progress.totalFocusedMs) : "—"}</dd>
-              </div>
-              <div>
-                <dt>Sessions</dt>
-                <dd>{sessions ? sessions.length : "—"}</dd>
-              </div>
-              <div>
-                <dt>Streak</dt>
-                <dd>{progress ? progress.streak : "—"}</dd>
-              </div>
-            </dl>
-            {sessions && recent.length > 0 && (
+        </section>
+
+        <div className="home-footer">
+          <div className="home-meme">
+            {chosen && <MemePreview meme={chosen} />}
+            <div>
+              <strong>{chosen?.name ?? "Meme"}</strong>
+              <button className="text-button" onClick={() => goTo("memes")}>
+                Change meme
+              </button>
+            </div>
+          </div>
+          <div className="home-today" role="group" aria-label="Your progress">
+            <p className="home-goal">
+              {progress ? todayMinutes : "—"} of{" "}
+              <select aria-label="Daily goal" value={goal} onChange={(event) => changeGoal(Number(event.target.value))}>
+                {DAILY_GOALS.map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {minutes} min
+                  </option>
+                ))}
+              </select>{" "}
+              today
+            </p>
+            {progress && (
+              <p className="home-progress">
+                {todayMinutes >= goal && "Daily goal reached, "}
+                <strong>{progress.streak}-day streak</strong>, {progress.rank}, level {progress.level}, {progress.xp} XP
+              </p>
+            )}
+          </div>
+          <div className="home-last">
+            {last && (
+              <p>
+                <strong>{dateFormat.format(last.finishedAt)}</strong>
+                <br />
+                {formatDuration(last.sessionLengthMs)}, {bonksText(last.distractions)}
+              </p>
+            )}
+            <button className="text-button" onClick={() => goTo("sessions")}>
+              Past sessions
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="home-more">
+        <MemeStorage memes={memes} chosenId={chosenMemeId} onChoose={onChooseMeme} onAdd={onAddMeme} onRemove={onRemoveMeme} />
+
+        <section className="home-section">
+          <h2 id="sessions" tabIndex={-1}>
+            Past sessions
+          </h2>
+          {sessions === null && <p className="muted">Loading sessions…</p>}
+          {sessions && sessions.length === 0 && (
+            <p className="muted">Nothing here yet. Press start to begin your first session.</p>
+          )}
+          {sessions && sessions.length > 0 && (
+            <>
+              <dl className="totals">
+                <div>
+                  <dt>Bonks</dt>
+                  <dd>{distractions}</dd>
+                </div>
+                <div>
+                  <dt>Focus</dt>
+                  <dd>{progress ? formatDuration(progress.totalFocusedMs) : "—"}</dd>
+                </div>
+                <div>
+                  <dt>Sessions</dt>
+                  <dd>{sessions.length}</dd>
+                </div>
+              </dl>
               <div className="focus-bars" role="group" aria-label="Recent sessions">
                 {recent.map((session) => (
                   <button
@@ -111,72 +184,23 @@ export default function Home({
                     className="focus-bar"
                     style={{ "--h": longest === 0 ? "100%" : `${Math.max(18, Math.round((session.sessionLengthMs / longest) * 100))}%` } as CSSProperties}
                     onClick={() => onOpenSession(session)}
-                    aria-label={`${dateFormat.format(session.finishedAt)}, ${formatDuration(session.sessionLengthMs)} session, ${session.distractions} ${session.distractions === 1 ? "Bonk" : "Bonks"}`}
+                    aria-label={sessionLabel(session)}
                   />
                 ))}
               </div>
-            )}
-            {sessions && recent.length === 0 && <p className="muted focus-empty">Your focus shows up here after the first session.</p>}
-          </div>
-          <div className="home-focus" role="group" aria-label="Your progress">
-            <dl>
-              <div>
-                <dt>Rank this week</dt>
-                <dd>{progress ? progress.rank : "—"}</dd>
-              </div>
-              <div>
-                <dt>Level</dt>
-                <dd>{progress ? progress.level : "—"}</dd>
-              </div>
-              <div>
-                <dt>XP</dt>
-                <dd>{progress ? progress.xp : "—"}</dd>
-              </div>
-              <div>
-                <dt>Today</dt>
-                <dd>{progress ? `${todayMinutes}/${goal}` : "—"}</dd>
-              </div>
-            </dl>
-            <label className="muted">
-              {todayMinutes >= goal ? "Daily goal reached" : "Daily goal"}{" "}
-              <select value={goal} onChange={(event) => changeGoal(Number(event.target.value))}>
-                {DAILY_GOALS.map((minutes) => (
-                  <option key={minutes} value={minutes}>
-                    {minutes} min
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        </section>
-
-        <MemeStorage memes={memes} chosenId={chosenMemeId} onChoose={onChooseMeme} onAdd={onAddMeme} onRemove={onRemoveMeme} />
-
-        <section className="home-card home-card--sessions">
-          <h2>Past sessions</h2>
-          {sessions === null && <p className="muted">Loading sessions…</p>}
-          {sessions && sessions.length === 0 && (
-            <p className="muted">Nothing here yet. Press start to begin your first session.</p>
-          )}
-          {sessions && sessions.length > 0 && (
-            <ul className="session-list">
-              {sessions.map((s) => (
-                <li key={s.id}>
-                  <button
-                    onClick={() => onOpenSession(s)}
-                    aria-label={`${dateFormat.format(s.finishedAt)}, ${formatDuration(s.sessionLengthMs)} session, ${s.distractions} ${s.distractions === 1 ? "Bonk" : "Bonks"}`}
-                  >
-                    <span className="session-when">{dateFormat.format(s.finishedAt)}</span>
-                    <span className="session-meta">
-                      <span className="session-length">{formatDuration(s.sessionLengthMs)}</span>
-                      <span className="session-count">
-                        {s.distractions} {s.distractions === 1 ? "Bonk" : "Bonks"}
+              <ul className="session-list">
+                {sessions.map((session) => (
+                  <li key={session.id}>
+                    <button onClick={() => onOpenSession(session)} aria-label={sessionLabel(session)}>
+                      <span>{dateFormat.format(session.finishedAt)}</span>
+                      <span>
+                        <strong>{formatDuration(session.sessionLengthMs)}</strong>, {bonksText(session.distractions)}
                       </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </section>
       </div>

@@ -109,8 +109,8 @@ export default function MemeTrim({
           </div>
         )}
         <div className="meme-trim-keep" style={{ left: `${left}%`, width: `${width}%` }} />
-        <button type="button" className="meme-trim-handle meme-trim-handle--start" style={{ left: `${left}%` }} aria-label="Trim start" onPointerDown={(event) => drag("start", event)} />
-        <button type="button" className="meme-trim-handle meme-trim-handle--end" style={{ left: `${left + width}%` }} aria-label="Trim end" onPointerDown={(event) => drag("end", event)} />
+        <button type="button" className="meme-trim-handle" style={{ left: `${left}%` }} aria-label="Trim start" onPointerDown={(event) => drag("start", event)} />
+        <button type="button" className="meme-trim-handle" style={{ left: `${left + width}%` }} aria-label="Trim end" onPointerDown={(event) => drag("end", event)} />
       </div>
       <button type="button" className="pill-button" onClick={play}>
         Play selection

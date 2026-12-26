@@ -1,0 +1,91 @@
+/* Leaderboard */
+.board-graph {
+  display: block;
+  flex: none;
+  width: 100%;
+  overflow: visible;
+}
+
+.board-graph text {
+  fill: var(--ink-muted);
+  font-size: 12px;
+}
+
+.board-graph .board-me-label {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.board-axis {
+  stroke: var(--ink-muted);
+}
+
+.board-curve {
+  fill: var(--ring);
+  stroke: var(--iris);
+  stroke-width: 3;
+}
+
+.board-dot {
+  fill: var(--iris);
+}
+
+.board-dot--me {
+  fill: var(--ink);
+  stroke: var(--lid);
+  stroke-width: 3;
+}
+
+.board-me {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.board {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.board th,
+.board td {
+  padding: 8px 6px;
+  text-align: right;
+}
+
+.board th {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.board thead th {
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+.board thead th:nth-child(n + 4) {
+  text-align: right;
+}
+
+.board tbody tr {
+  border-top: 2px solid var(--line);
+}
+
+.board td img {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--pupil);
+  object-fit: cover;
+}
+
+.board tbody .board-row--me {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.board-row--me th {
+  font-weight: 700;
+}

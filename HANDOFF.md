@@ -2,7 +2,7 @@
 
 Everything a new contributor and their AI agents need to continue FocusRot. Written on 2026-12-27.
 
-FocusRot is a browser app that watches your gaze through the webcam and bonks you with a meme when you stop looking at your work. It is also a game, with XP, ranks and a weekly leaderboard. **The game works. What is left is a new look, a short start animation, testing and the launch.**
+FocusRot is a browser app that watches your gaze through the webcam and bonks you with a meme when you stop looking at your work. It is also a game, with XP, ranks and a weekly leaderboard. **The game works. What is left is a check on a real webcam, a short start animation, testing and the launch.**
 
 - Test link, old look: https://focusrot-fe3a7--test-jyc8yofp.web.app (ends 2027-01-26)
 - Public address: not live yet
@@ -20,9 +20,10 @@ Update this table in the pull request for each task.
 | T5, PR 6 | Google sign-in, nickname, simple profile, online scores | Done |
 | T6, PR 7 | Weekly leaderboard and curve | Done |
 | T12, PR 8 | Firebase Hosting and the test link | Done |
-| **T8** | **The big makeover: a new look on every screen** | **Next** |
-| T9 | Short start animation | After T8 |
-| T10 | Test everything and fix what is broken | After T9 |
+| Focus tools | Drift bar, demo without a camera, mini window, tab title | Built, waiting for review and a webcam test |
+| T8 | The big makeover: the Stare Down look on every screen | Built, waiting for review |
+| T9 | Short start animation | Skipped for now |
+| **T10** | **Test everything and fix what is broken** | **Next, after the two above are merged** |
 | T11 | Public launch | Last, with Paul |
 
 **Parked, do not start:** hand gestures, a better end screen with sharing, phone and tablet layouts.
@@ -135,6 +136,8 @@ List the bugs in one GitHub issue: steps to see each one, what should happen, wh
 - [ ] The network requests: no video, photo or added meme is sent, and other players never get a Google name or email.
 
 **Nobody has tested these yet:**
+- The mini window with real tracking, for 6 minutes with FocusRot in a hidden tab. It was only tested with the demo
+- Looking down and a hand over the face on the drift bar, on a real webcam
 - Recalibrating in the middle of a session, on a real webcam
 - A long session, signed in, and with another tab covering FocusRot
 - A second person or device
@@ -142,6 +145,8 @@ List the bugs in one GitHub issue: steps to see each one, what should happen, wh
 - The frame rate, which has never been measured
 
 **Known problems:**
+- A dip under 1 second lowers focused time but does not show on the drift bar.
+- Without the mini window, a hidden tab still slows tracking, to about one frame a second in a 60 second test. Not every browser has a mini window.
 - Focused time came out 14% short in one webcam test, and 18% short with another tab on top. Either the person looked away or the gaze check misses some time.
 - If the app stays open over the weekly reset, the online rank can show last week's until a reload.
 - If a score uploads but the reply is lost, it could be added twice later. Rare.

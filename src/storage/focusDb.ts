@@ -1,3 +1,5 @@
+import type { Drift } from "../game/timeline";
+
 const DB_NAME = "focusrot";
 const DB_VERSION = 1;
 const SETTINGS = "settings";
@@ -12,6 +14,9 @@ export type PastSession = {
   /** Missing on sessions saved before focused time was counted. */
   focusedMs?: number;
   trackedMs?: number;
+  /** Missing on sessions saved before drifts were recorded. */
+  drifts?: Drift[];
+  longestFocusMs?: number;
 };
 
 export type SettingKey = "chosenMemeId" | "calibration" | "profile" | "customMemes" | "memeVolume" | "ambientVolume" | "dailyGoalMinutes" | "pendingScore";
