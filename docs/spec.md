@@ -25,12 +25,12 @@ PRD ref: `prd.md > The Core Journey`.
 2. The home screen reads IndexedDB. It shows your profile, settings, meme storage, past sessions, and start. If there is no past session, it shows "Nothing here yet" and a hint to press start.
 3. You choose a meme in meme storage. That choice is saved in IndexedDB.
 4. You press start. If the camera is blocked or your face cannot be seen, the page tells you to unblock the camera and show your face. "Session Start!" waits.
-5. Calibration asks whether to save more than one angle. No is one look at the laptop, phone, or notebook. Yes lets you add spots until done, up to three. MediaPipe reads each eye angle. IndexedDB saves the list. An older single angle loads as a one-item list.
-6. The page shows "Session Start!" on a black fade, then your camera and the app-icon bubble. The border starts as a green haze.
+5. Calibration asks what you are studying with. "One place" is one look. "More than one" lets you add spots until done, up to three. MediaPipe reads each eye angle. IndexedDB saves the list. An older single angle loads as a one-item list.
+6. The page shows "Session Start!" on a black fade, then your camera and the app-icon bubble. The border starts green.
 7. On each camera frame, MediaPipe reports your eyes and whether your face is visible. You are on the work inside the 20 degree by 12 degree box of any saved spot. The border and the face square use that spot's color, green then blue then violet, and mix it toward red when you leave every spot. Looking back moves it toward the spot color. Your face leaving the camera moves it toward red faster. The meme cannot appear again until 3 seconds after it pops.
 8. When the border finishes turning red, the chosen meme appears and the distraction count increases by one.
 9. Pause shows "Session Pause" and stops the session clock. Play resumes it. Paused time stays out of session length and stays inside elapsed time.
-10. Stop writes the session to IndexedDB, shows "Session End", fades through black, and shows focused time, focus rate, session length, elapsed time, and the distraction count. Finish only returns to the home page.
+10. Stop writes the session to IndexedDB, shows "Session End", fades through black, and shows focused time, focus rate, longest focus, session length, elapsed time, the distraction count, and the drift bar. Finish only returns to the home page.
 
 ## Stack
 
@@ -57,15 +57,15 @@ From `prd.md > Look and Feel` and `scope.md > Inspiration & Identity`:
 
 - "Session Start!", "Session Pause", and "Session End" use the same large text.
 - Start and end use a black faded background, then a fade.
-- The session border is a soft green haze. It moves gradually to red, and back to green if you return in time.
+- The session border is a flat, solid green frame. It moves gradually to red, and back to green if you return in time.
 - The chosen meme appears only after the border finishes turning red.
-- The mood is playful and a little unhinged. React can do this with ordinary CSS. No extra design system is needed.
+- The mood is playful and a little unhinged. React can do this with ordinary CSS. The colors and fonts are variables in `styles/tokens.css`.
 
 ## Components
 
 ### Home Screen
 
-Shows an account menu, a launch card, meme storage, and past-session text. The launch card shows the chosen meme, Start, and totals read from IndexedDB: Bonks, focused time, session count, and a day streak. It also shows rank, level, XP, and today's minutes against the daily goal. The streak counts days in a row that have a saved session, and it still counts if the latest session was yesterday. The last eight sessions also draw as bars. Tapping a bar or a past-session line opens that session's stats.
+Shows an account menu, the eye with Start, "Try without camera", meme storage, and past sessions. The ring in the eye fills with today's minutes against the daily goal. The first screen also shows the day streak, rank, level, and XP. Past sessions starts with totals read from IndexedDB: Bonks, focused time, and session count. The streak counts days in a row that have a saved session, and it still counts if the latest session was yesterday. The last eight sessions also draw as bars. Tapping a bar or a past-session line opens that session's stats.
 
 PRD ref: `prd.md > The Core Journey`, `prd.md > Session history`.
 
@@ -100,6 +100,30 @@ PRD ref: `prd.md > Calibration`, `prd.md > Following you`, `prd.md > Leaving the
 Saves the eye angle while you look at your laptop, phone, or notebook.
 
 PRD ref: `prd.md > Calibration`.
+
+### Demo Mode
+
+`demoGaze.ts` turns the mouse position into the same reading the camera gives. With a safe angle of 0, 0, the unchanged 20 by 12 degree limits land on the middle half of the window each way, which is the box `DemoStage` draws. The mouse leaving the window reads as no face and no body. Everything after that is the real session code.
+
+`App.tsx` holds the safe angle in memory only and puts the saved ones back on Finish. In `stop()`, one `if (!demo)` covers both saving the session and sending the score. Settings hides recalibrate and forget during a demo.
+
+PRD ref: `prd.md > Trying it without a camera`.
+
+### Drift Timeline
+
+`game/timeline.ts` runs after `stepFocus` on each frame and records when the eyes left the work, for how long, and why. Its times are on the `trackedMs` clock, so pause, Settings, and recalibrating leave no gap. `DriftBar` draws the result. A dip under 1 second lowers focused time but does not show on the bar.
+
+PRD ref: `prd.md > Session history`.
+
+### Mini Window and Tab Title
+
+`useMiniWindow.ts` opens a Document Picture-in-Picture window, which Chrome and Edge have from version 116. The browser only allows it straight from a click. The page's style tags are copied into it, and `MiniWindow` is drawn there with a React portal.
+
+A hidden tab slows its own timers. `frameTimer.ts` runs the frame loop of both the camera tracking and the demo, and moves it onto the mini window's timers while that is open. When the window closes, the loop goes back to the page.
+
+`tabTitle.ts` picks the tab's title.
+
+PRD ref: `prd.md > Mini window and tab title`.
 
 ### Focus State
 
@@ -157,9 +181,9 @@ This lives in IndexedDB in Chrome on this laptop.
 
 - **Profile:** name, photo, and favourite meme.
 - **Meme library:** three built-in memes with pictures and sounds, plus up to 20 you add. An added meme can include a sound or a video of at most 15 seconds. Your chosen bonk meme is saved separately.
-- **Calibration:** the safe eye angle. A list saved during the short multi-spot try is read as its first angle. Settings can delete it.
+- **Calibration:** up to three safe eye angles. One angle saved before lists existed loads as a one-item list. Settings can delete it.
 - **Current session:** running, paused, or ended; start time; paused time; Bonk count; chosen meme.
-- **Past sessions:** session length, elapsed time, Bonk count, and optional `focusedMs` and `trackedMs`. Older sessions lack those two and show "—". The home page lists each line and sums them into Bonks, focused time, session count, the day streak, and the game progress.
+- **Past sessions:** session length, elapsed time, Bonk count, and optional `focusedMs`, `trackedMs`, `drifts`, and `longestFocusMs`. Each drift has `startMs`, `lengthMs`, and `kind`. Older sessions lack these and show "—", with no drift bar. The database version did not change. Demos are not saved. The home page lists each line and sums them into Bonks, focused time, session count, the day streak, and the game progress.
 - **Daily goal:** focused minutes, saved as `dailyGoalMinutes`. Anything other than 15, 30, 60, or 120 reads as 60.
 - **Waiting score:** `pendingScore`, the player id with focused and tracked seconds that are not online yet.
 
@@ -183,9 +207,13 @@ project/
 │   ├── main.tsx
 │   ├── App.tsx
 │   ├── memes.ts
+│   ├── memeSound.ts
 │   ├── sessionClock.ts
+│   ├── trimMedia.ts
+│   ├── uiSound.ts
 │   ├── game/
-│   │   └── progress.ts
+│   │   ├── progress.ts
+│   │   └── timeline.ts
 │   ├── online/
 │   │   ├── account.ts
 │   │   ├── board.ts
@@ -201,20 +229,44 @@ project/
 │   │   ├── Profile.tsx
 │   │   ├── Settings.tsx
 │   │   ├── MemeStorage.tsx
+│   │   ├── MemePreview.tsx
+│   │   ├── MemeTrim.tsx
+│   │   ├── MemeBonk.tsx
 │   │   ├── Calibration.tsx
+│   │   ├── FaceSquare.tsx
+│   │   ├── DemoStage.tsx
+│   │   ├── DriftBar.tsx
+│   │   ├── MiniWindow.tsx
 │   │   ├── Session.tsx
 │   │   ├── Pause.tsx
 │   │   ├── Results.tsx
 │   │   ├── TitleCard.tsx
 │   │   ├── useDialog.ts
+│   │   ├── useMiniWindow.ts
 │   │   └── usePresence.ts
 │   ├── tracking/
+│   │   ├── demoGaze.ts
+│   │   ├── faceLock.ts
 │   │   ├── faceTracking.ts
 │   │   ├── focusState.ts
+│   │   ├── frameTimer.ts
+│   │   ├── tabTitle.ts
 │   │   └── useTracking.ts
 │   ├── storage/
 │   │   └── focusDb.ts
-│   └── styles.css
+│   └── styles/
+│       ├── index.css        loads the others
+│       ├── tokens.css       colors, fonts and corner size
+│       ├── base.css
+│       ├── home.css
+│       ├── session.css      border, bubble and face square
+│       ├── cards.css        title cards, Pause and the Bonk
+│       ├── calibration.css
+│       ├── results.css
+│       ├── dialogs.css      account menu, Settings and Profile
+│       ├── memes.css
+│       ├── board.css
+│       └── tools.css        drift bar, demo and mini window
 ├── public/
 │   └── default-memes/
 └── docs/
@@ -231,6 +283,7 @@ project/
 
 - **Camera blocked or face missing before start** → show the note to unblock the camera and show your face. Wait to show "Session Start!" Implements `prd.md > States and Boundaries`.
 - **Face disappears during a session** → if your body is also gone for more than 1 second, treat it as leaving the chair and turn the border fully red in about 3.3 seconds. If your shoulders stay and a wrist or index finger is inside the last face square, the face is covered and the border holds. If your shoulders stay and no hand is in that square, treat it as a look-away: full red in about 6.4 seconds. Implements `prd.md > Leaving the chair`.
+- **The mini window is missing or refused** → the session runs without it, with no error. Implements `prd.md > Mini window and tab title`.
 - **MediaPipe cannot load** → say face tracking is unavailable. Do not run a session that pretends to see you.
 
 ## What Was Simplified and Why

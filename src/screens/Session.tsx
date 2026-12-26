@@ -17,18 +17,26 @@ export default function Session({
   focus,
   meme,
   paused,
+  demo,
+  lengthMs,
   onPause,
   onPlay,
   onStop,
   onOpenSettings,
+  onOpenMini,
 }: {
   focus: Focus;
   meme: Meme;
   paused: boolean;
+  demo: boolean;
+  /** Session clock, pause left out. */
+  lengthMs: number;
   onPause: () => void;
   onPlay: () => void;
   onStop: () => void;
   onOpenSettings: () => void;
+  /** Missing when the browser has no mini window, or when it is already open. */
+  onOpenMini?: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const showMenu = paused || menuOpen;
@@ -128,6 +136,20 @@ export default function Session({
               </MenuIcon>
               Settings
             </button>
+            {onOpenMini && (
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenMini();
+                }}
+              >
+                <MenuIcon>
+                  <rect x="3.5" y="5" width="17" height="14" rx="2" />
+                  <rect x="11.5" y="11.5" width="6" height="4.5" fill="currentColor" stroke="none" />
+                </MenuIcon>
+                Mini window
+              </button>
+            )}
           </div>
         )}
       </div>
