@@ -1,1 +1,66 @@
 /* The drift bar, the demo stage and the mini window. */
+
+.drifts {
+  width: min(900px, 100%);
+  flex: none;
+  font-family: var(--font-body);
+  color: var(--ink);
+}
+
+.drift-bar {
+  position: relative;
+  height: 20px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--focused);
+}
+
+/* The dark edge keeps two drifts apart, and a short one in a long session visible. */
+.drift-part {
+  position: absolute;
+  inset-block: 0;
+  min-width: 5px;
+  border-inline: 1px solid var(--bg);
+}
+
+.drift--looked-away {
+  background: var(--drift-away);
+}
+
+.drift--looked-down {
+  background: var(--drift-down);
+}
+
+.drift--left-chair {
+  background: var(--drift-chair);
+}
+
+.drift-none,
+.drift-legend {
+  margin: 10px 0 0;
+  padding: 0;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.drift-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 24px;
+  list-style: none;
+}
+
+.drift-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drift-key {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}

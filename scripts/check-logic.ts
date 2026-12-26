@@ -1,4 +1,5 @@
 import { focusRate, goalFromStored, isCleanRun, levelFor, rankFor, streakDays, summarize, weekNumber, weekStart, withOnline, xpFor } from "../src/game/progress.ts";
+import { finishDrift, START_LOG, stepDrift } from "../src/game/timeline.ts";
 import { elapsedMs, endClock, formatDuration, pauseClock, resumeClock, sessionLengthMs, startClock } from "../src/sessionClock.ts";
 import { memeIsTooLong } from "../src/memes.ts";
 import { nextPresence } from "../src/screens/usePresence.ts";
@@ -172,6 +173,39 @@ const flashed = run(hid, lookingAway, 1);
 check("the meme stays hidden for 3 seconds after it appears", showMeme(shown) && !showMeme(hid) && flashed.redness >= 1 && !showMeme(flashed));
 const afterGap = run(flashed, lookingAway, 3);
 check("the meme can pop again after the 3 second gap", showMeme(afterGap) && afterGap.distractions === 1);
+
+function record(steps: [FocusReading, number][]) {
+  let f = START_FOCUS;
+  let log = START_LOG;
+  for (const [reading, seconds] of steps) {
+    for (let i = 0; i < Math.round(seconds * 30); i++) {
+      const next = stepFocus(f, reading, [safe], FRAME);
+      log = stepDrift(log, reading, next.focusedMs > f.focusedMs, next.trackedMs - f.trackedMs);
+      f = next;
+    }
+  }
+  return finishDrift(log);
+}
+const oneAway = record([[onWork, 10], [lookingAway, 5], [onWork, 20]]);
+check(
+  "a look-away is recorded with its start, length and type",
+  JSON.stringify(oneAway) === JSON.stringify({ drifts: [{ startMs: 10_000, lengthMs: 5000, kind: "looked-away" }], longestFocusMs: 20_000 }),
+  JSON.stringify(oneAway),
+);
+const blips = record(Array.from({ length: 10 }, (): [FocusReading, number][] => [[onWork, 3], [lookingAway, 0.5]]).flat());
+check("gaps under 1 second are not drifts", blips.drifts.length === 0 && blips.longestFocusMs === 30_000, JSON.stringify(blips));
+const flicker = record([[onWork, 10], [lookingAway, 2], [onWork, 0.3], [lookingAway, 2], [onWork, 5]]);
+check("a return under 1 second does not end a drift", flicker.drifts.length === 1 && flicker.drifts[0].lengthMs === 4300, JSON.stringify(flicker));
+const cutOff = record([[onWork, 5], [lookingAway, 3]]);
+check("stopping closes an open drift", cutOff.drifts.length === 1 && cutOff.drifts[0].lengthMs === 3000, JSON.stringify(cutOff));
+const mostlyGone = record([[onWork, 5], [lookingAway, 1], [leftChair, 6], [onWork, 5]]);
+check(
+  "a mixed drift takes the type with the most time",
+  mostlyGone.drifts.length === 1 && mostlyGone.drifts[0].kind === "left-chair" && mostlyGone.drifts[0].lengthMs === 7000,
+  JSON.stringify(mostlyGone),
+);
+check("looking down is its own type of drift", record([[onWork, 5], [lookingDown, 3], [onWork, 5]]).drifts[0]?.kind === "looked-down");
+check("a hand over the face is not a drift", record([[onWork, 5], [handOverFace, 5], [onWork, 2]]).drifts.length === 0);
 
 const storedSingle = angleFromStored({ yaw: 4, pitch: 5 });
 const storedList = angleFromStored([{ yaw: 1, pitch: 2 }, { yaw: 8, pitch: 9 }]);
