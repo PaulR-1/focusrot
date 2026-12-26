@@ -213,7 +213,7 @@ export default function Settings({
             </div>
           ) : (
             <div className="settings-confirm">
-              <span>Delete every past session?</span>
+              <span>Delete every past session? Your XP, level, rank and streak go with them.</span>
               <button className="text-button" data-sound="drop" onClick={() => setConfirm(null)} disabled={clearing}>
                 Cancel
               </button>
