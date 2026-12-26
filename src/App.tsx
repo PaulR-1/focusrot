@@ -138,7 +138,13 @@ export default function App() {
   }, []);
 
   const cameraOn = CAMERA_PHASES.includes(phase);
-  const { status, reading } = useTracking(videoRef, cameraOn, onReading);
+  const { status, reading, pickFace, releaseFace } = useTracking(videoRef, cameraOn, onReading);
+
+  const onCapturing = (index: number) => {
+    setCaptureIndex(index);
+    // The first spot decides who to follow. Later spots keep following the same person.
+    if (index === 0) pickFace();
+  };
 
   const saveAngles = (safes: Angle[]) => {
     const next = safes.slice(0, 3);
@@ -172,6 +178,7 @@ export default function App() {
   const recalibrate = () => {
     setCaptureIndex(0);
     setSettingsOpen(false);
+    releaseFace();
     setPhase(phase === "home" ? "recalibrating-home" : "recalibrating-session");
   };
 
@@ -181,6 +188,7 @@ export default function App() {
     deleteSetting("calibration").catch(() => {});
     if (phase === "running") {
       setSettingsOpen(false);
+      releaseFace();
       setPhase("recalibrating-session");
     } else {
       safeRef.current = [];
@@ -269,7 +277,7 @@ export default function App() {
           status={status}
           reading={reading}
           onCalibrated={onCalibrated}
-          onCapturing={setCaptureIndex}
+          onCapturing={onCapturing}
           onCancel={() => setPhase("home")}
         />
       )}
@@ -278,7 +286,7 @@ export default function App() {
           status={status}
           reading={reading}
           onCalibrated={onRecalibratedHome}
-          onCapturing={setCaptureIndex}
+          onCapturing={onCapturing}
           onCancel={() => setPhase("home")}
         />
       )}
@@ -287,8 +295,11 @@ export default function App() {
           status={status}
           reading={reading}
           onCalibrated={onRecalibratedSession}
-          onCapturing={setCaptureIndex}
-          onCancel={() => setPhase("running")}
+          onCapturing={onCapturing}
+          onCancel={() => {
+            pickFace();
+            setPhase("running");
+          }}
         />
       )}
       {phase === "starting" && <TitleCard text="Session Start!" onDone={onStarted} />}

@@ -91,7 +91,9 @@ PRD ref: `prd.md > Leaving the work`.
 
 Starts the webcam and asks MediaPipe for face and eye points on the laptop. When no face is found, it asks the pose model whether your shoulders are still in view.
 
-PRD ref: `prd.md > Calibration`, `prd.md > Leaving the chair`.
+It looks for at most two faces, to keep the app fast. `faceLock.ts` decides which one is you. Calibration picks the largest face and remembers its size. After that, a face counts when it is close to your last position and between 0.6 and 1.67 times its last size. After 1 second without you, a face anywhere in view counts if it is about the size saved at calibration.
+
+PRD ref: `prd.md > Calibration`, `prd.md > Following you`, `prd.md > Leaving the chair`.
 
 ### Calibration
 
