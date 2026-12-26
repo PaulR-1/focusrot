@@ -2,13 +2,16 @@
 
 A study-session web app that notices when you stop looking at your work, then bonks you with a meme.
 
-You calibrate where your work is, start a session, and a glowing border shows whether you are on it. Look away and the border turns red. Stay away until it is fully red and your chosen meme pops up and counts a Bonk.
+You calibrate where your work is, start a session, and a colored border shows whether you are on it. Look away and the border turns red. Stay away until it is fully red and your chosen meme pops up and counts a Bonk.
 
 ## Features
 
 - Eye and head tracking in the browser, with up to three saved spots (laptop, notebook, phone)
 - Leaving your chair turns the border red faster than looking away
 - Built-in memes with sound, plus your own pictures, sounds and videos trimmed to 15 seconds
+- A drift timeline that shows when you looked away, looked down or left the chair
+- A mini window that stays on top while you study in another tab, in browsers that support it
+- A demo without a camera, where your mouse stands in for your eyes
 - Pause and stop, session length, elapsed time and Bonk count
 - Session history, totals and a day streak
 - XP, levels, weekly ranks and a daily goal
