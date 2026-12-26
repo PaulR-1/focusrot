@@ -37,6 +37,11 @@ export function weekNumber(ms: number): number {
   return Math.floor((ms - FIRST_MONDAY_MS) / WEEK_MS);
 }
 
+/** The Monday a week number starts on. */
+export function weekStart(week: number): number {
+  return week * WEEK_MS + FIRST_MONDAY_MS;
+}
+
 /** 1 XP per whole focused minute. */
 export function xpFor(focusedMs: number): number {
   return Math.floor(focusedMs / MINUTE_MS);
