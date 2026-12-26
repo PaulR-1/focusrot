@@ -291,6 +291,7 @@ export default function App() {
             setCaptureIndex(0);
             setPhase("calibrating");
           }}
+          onStartDemo={() => {}}
           memes={memes}
           chosenMemeId={chosenMemeId}
           onChooseMeme={chooseMeme}
@@ -338,6 +339,8 @@ export default function App() {
           focus={focus}
           meme={memeById(chosenMemeId, memes)}
           paused={phase === "paused"}
+          demo={false}
+          lengthMs={0}
           onPause={pause}
           onPlay={play}
           onStop={stop}
@@ -346,7 +349,7 @@ export default function App() {
       )}
       {phase === "paused" && <Pause />}
       {phase === "ending" && <TitleCard text="Session End" ending onDone={onEnded} />}
-      {phase === "results" && stats && <Results stats={stats} onFinish={finish} />}
+      {phase === "results" && stats && <Results stats={stats} demo={false} onFinish={finish} />}
 
       {settingsPresence.mounted && (
         <Settings

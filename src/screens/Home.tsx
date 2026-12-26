@@ -15,6 +15,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "nu
 
 export default function Home({
   onStart,
+  onStartDemo,
   memes,
   chosenMemeId,
   onChooseMeme,
@@ -26,6 +27,7 @@ export default function Home({
   account,
 }: {
   onStart: () => void;
+  onStartDemo: () => void;
   memes: Meme[];
   chosenMemeId: string;
   onChooseMeme: (id: string) => void;
@@ -82,6 +84,9 @@ export default function Home({
             </div>
             <button className="start-button" onClick={onStart}>
               Start
+            </button>
+            <button className="pill-button" onClick={onStartDemo}>
+              Try without camera
             </button>
           </div>
           <div className="home-focus">
