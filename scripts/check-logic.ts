@@ -1,5 +1,6 @@
 import { elapsedMs, endClock, formatDuration, pauseClock, resumeClock, sessionLengthMs, startClock } from "../src/sessionClock.ts";
 import { memeIsTooLong } from "../src/memes.ts";
+import { nextPresence } from "../src/screens/usePresence.ts";
 import { clampTrim } from "../src/trimMedia.ts";
 import { handInFaceBox, holdLock, shouldersNearLock, type FaceBox, type FaceSpot } from "../src/tracking/faceLock.ts";
 import { angleFromStored, anglesFromStored, focusState, SAFE_COLORS, showMeme, START_FOCUS, stepFocus, type Angle, type Focus, type FocusReading } from "../src/tracking/focusState.ts";
@@ -175,6 +176,13 @@ check("session length leaves out paused time", length === 120_000, formatDuratio
 check("elapsed time includes paused time", elapsed === 160_000, formatDuration(elapsed));
 check("difference is exactly the paused time", elapsed - length === 40_000);
 check("stopping while paused still leaves out the pause", sessionLengthMs(endClock(pauseClock(startClock(0), 10_000), 25_000), 0) === 10_000);
+
+const closing = { mounted: true, phase: "ending" } as const;
+const showing = { mounted: true, phase: "open" } as const;
+check("reopening a card while it closes shows it again", nextPresence(true, closing).phase === "open");
+check("closing an open card starts its close animation", nextPresence(false, showing).phase === "ending");
+check("closing a card before it finishes opening removes it", !nextPresence(false, { mounted: true, phase: "starting" }).mounted);
+check("an open card stays as it is", nextPresence(true, showing) === showing);
 
 if (failures) throw new Error(`${failures} check(s) failed`);
 console.log("\nAll checks passed");

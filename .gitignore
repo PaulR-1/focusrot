@@ -5,3 +5,6 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Personal comments and decisions log, kept local
+/docs/comments.md
