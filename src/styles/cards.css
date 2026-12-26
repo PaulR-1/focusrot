@@ -135,8 +135,7 @@
 @keyframes bonk-word {
   0% { opacity: 0; transform: scale(0.55); }
   18% { opacity: 1; transform: scale(1.06); }
-  62% { opacity: 1; transform: none; }
-  100% { opacity: 0; }
+  62%, 100% { opacity: 1; transform: none; }
 }
 
 @keyframes bonk {
@@ -145,25 +144,17 @@
   100% { transform: none; }
 }
 
-@keyframes still-word {
-  0%, 62% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-/* The word and the flash must still end, because the screen removes them when their animation does. */
+/* The flash must still end, because the screen removes it when its animation does. */
 @media (prefers-reduced-motion: reduce) {
   .title-card img,
   .title-card .big-title,
-  .bonk-eye {
+  .bonk-eye,
+  .meme-bonk-word {
     animation: none;
   }
 
   .meme-bubbles {
     display: none;
-  }
-
-  .meme-bonk-word {
-    animation-name: still-word;
   }
 
   .meme-flash {
