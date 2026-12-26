@@ -32,7 +32,6 @@ export default function MemeBonk({ meme, leaving }: { meme: Meme; leaving: boole
   leavingRef.current = leaving;
   const [bubbles, setBubbles] = useState(meme.ending === "splash");
   const [flash, setFlash] = useState(true);
-  const [bonkWord, setBonkWord] = useState(true);
 
   useEffect(() => {
     const active: Playing[] = [];
@@ -101,11 +100,7 @@ export default function MemeBonk({ meme, leaving }: { meme: Meme; leaving: boole
           ))}
         </div>
       )}
-      {bonkWord && (
-        <p className="meme-bonk-word" onAnimationEnd={() => setBonkWord(false)}>
-          BONK !
-        </p>
-      )}
+      <p className="meme-bonk-word">BONK !</p>
       {flash && <div className="meme-flash" onAnimationEnd={() => setFlash(false)} />}
     </div>
   );
