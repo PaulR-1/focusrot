@@ -1,0 +1,283 @@
+/* The card that Settings, Profile, the leaderboard and the meme sheets open in. */
+.settings-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(10 12 34 / 0.85);
+  transition: opacity 250ms var(--ease-out);
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 32px);
+  padding: 24px 28px;
+  overflow: auto;
+  border: 4px solid var(--lid);
+  border-radius: var(--radius);
+  background: var(--bg);
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+  transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
+}
+
+.settings-backdrop[data-phase="starting"],
+.settings-backdrop[data-phase="ending"] {
+  opacity: 0;
+}
+
+.settings[data-phase="starting"],
+.settings[data-phase="ending"] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.settings h2 {
+  margin: 0;
+  font: 400 34px/1.1 var(--font-display);
+}
+
+.settings p {
+  margin: 0;
+}
+
+.settings > .pill-button {
+  align-self: flex-end;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 2px solid var(--line);
+}
+
+.settings-group h3 {
+  margin: 0;
+  color: var(--lid);
+  font: 400 20px/1.1 var(--font-display);
+}
+
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  width: 100%;
+}
+
+.settings-row > div {
+  flex: 1 1 14rem;
+}
+
+.settings-row > button {
+  flex: none;
+}
+
+.settings-warning {
+  color: var(--danger-text);
+}
+
+.settings-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 14px;
+  width: 100%;
+}
+
+.settings-confirm > span {
+  flex: 1 1 14rem;
+}
+
+.settings-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.settings-link {
+  padding-left: 0;
+}
+
+.sound-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.settings-volume {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Text boxes and lists in every dialog. */
+.settings input:not([type="range"]),
+.settings select {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--ink-muted);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.settings input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.profile-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-photo-wrap {
+  position: relative;
+  flex: none;
+  width: 104px;
+  height: 104px;
+}
+
+.profile-photo {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.profile-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-photo-change,
+.profile-photo-delete {
+  position: absolute;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  color: var(--accent-ink);
+}
+
+.profile-photo-change {
+  top: -4px;
+  background: var(--accent);
+}
+
+.profile-photo-delete {
+  bottom: -4px;
+  background: var(--danger);
+}
+
+.profile-photo-change svg,
+.profile-photo-delete svg {
+  width: 18px;
+  height: 18px;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  font-weight: 600;
+}
+
+.profile-field input {
+  font-weight: 400;
+}
+
+.profile-favourite {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profile-favourite > span {
+  font-weight: 600;
+}
+
+.profile-favourite-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-favourite-pick select {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.profile-favourite-pick img,
+.profile-favourite-pick video {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--surface);
+  object-fit: cover;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.profile-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.profile-stats dt {
+  font-size: 15px;
+}
+
+.profile-stats dd {
+  margin: 0;
+  font: 400 28px/1.2 var(--font-display);
+}
+
+.profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-backdrop,
+  .settings,
+  .settings[data-phase] {
+    transform: none;
+    transition: opacity 150ms linear;
+  }
+}

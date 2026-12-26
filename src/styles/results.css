@@ -1,0 +1,121 @@
+.results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* "safe" keeps the title reachable when the stats are taller than the window. */
+  justify-content: safe space-between;
+  gap: min(2.4vh, 20px);
+  height: 100%;
+  padding: min(3.6vh, 28px) 48px;
+  overflow: hidden auto;
+}
+
+.results h1 {
+  margin: 0;
+  font: 400 30px/1 var(--font-display);
+}
+
+.results > * {
+  flex: none;
+}
+
+.results p {
+  margin: 0;
+  text-align: center;
+}
+
+.results-note {
+  font-size: 19px;
+}
+
+/* The same eye as Home, seen from close up. The ring is the focus rate. */
+.results-eye {
+  width: min(36vh, 290px);
+  aspect-ratio: 1;
+  padding: min(1.6vh, 12px);
+  border: min(1.6vh, 12px) solid var(--lid);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.results-pupil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  background: var(--pupil);
+  font: 400 min(3.6vh, 29px) / 1.2 var(--font-display);
+}
+
+.results-pupil strong {
+  font-size: min(13vh, 106px);
+  font-weight: 400;
+  line-height: 0.9;
+}
+
+/* Four digits still fit in the pupil. */
+.results-pupil strong[data-long] {
+  font-size: min(7vh, 58px);
+}
+
+.stats {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0;
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+
+.stats dt {
+  order: 2;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.stats dd {
+  margin: 0;
+  font: 400 min(6.4vh, 48px) / 1 var(--font-display);
+}
+
+.stats .stats-help {
+  order: 3;
+  color: var(--ink-muted);
+  font: 400 16px/1.35 var(--font-body);
+}
+
+.finish-button {
+  width: 320px;
+  height: min(12.5vh, 92px);
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 400 min(5.4vh, 40px) / 1 var(--font-display);
+}
+
+.finish-button:hover {
+  background: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .results {
+    padding-inline: 20px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-auto-flow: row;
+  }
+}

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { focusRate, isCleanRun, xpFor } from "../game/progress";
 import type { Drift } from "../game/timeline";
 import { formatDuration } from "../sessionClock";
@@ -18,46 +19,58 @@ export type SessionStats = {
 export default function Results({ stats, demo, onFinish }: { stats: SessionStats; demo: boolean; onFinish: () => void }) {
   const rate = focusRate(stats.focusedMs, stats.trackedMs);
   return (
-    // "safe" keeps the title reachable when the stats are taller than the window.
-    <main className="results" style={{ justifyContent: "safe center" }}>
+    <main className="results">
       <h1>Session stats</h1>
-      {demo && <p>Demo run. Nothing was saved.</p>}
-      <dl className="stats">
-        <div className="stats-hero">
-          <dt>Bonks</dt>
-          <dd>{stats.distractions}</dd>
-          <p>{isCleanRun(stats.distractions, stats.focusedMs) ? "Clean run. Nothing bonked you." : "Times the meme bonked you."}</p>
+      <div className="results-eye">
+        <div className="goal-ring" style={{ "--part": `${rate ?? 0}%` } as CSSProperties}>
+          <div className="iris">
+            <div className="results-pupil">
+              <strong data-long={stats.distractions > 99 || undefined}>{stats.distractions}</strong>
+              {stats.distractions === 1 ? "Bonk" : "Bonks"}
+            </div>
+          </div>
         </div>
+      </div>
+      <p className="results-note">
+        {isCleanRun(stats.distractions, stats.focusedMs) ? "Clean run. Nothing bonked you." : "Times the meme bonked you."}
+        {demo && " Demo run. Nothing was saved."}
+      </p>
+      <dl className="stats">
         {!demo && (
-          <div style={{ gridColumn: "1 / -1" }}>
+          <div>
             <dt>XP earned</dt>
             <dd>{xpFor(stats.focusedMs ?? 0)}</dd>
-            <p>1 XP for each focused minute.</p>
+            <dd className="stats-help">1 XP for each focused minute.</dd>
           </div>
         )}
         <div>
           <dt>Focused time</dt>
           <dd>{stats.focusedMs === undefined ? "—" : formatDuration(stats.focusedMs)}</dd>
-          <p>Time your eyes were on the work.</p>
+          <dd className="stats-help">Time your eyes were on the work.</dd>
+        </div>
+        <div>
+          <dt>Longest focus</dt>
+          <dd>{stats.longestFocusMs === undefined || !stats.trackedMs ? "—" : formatDuration(stats.longestFocusMs)}</dd>
+          <dd className="stats-help">The most focused time between two drifts.</dd>
         </div>
         <div>
           <dt>Focus rate</dt>
           <dd>{rate === null ? "—" : `${rate}%`}</dd>
-          <p>Focused time out of the time FocusRot was watching.</p>
+          <dd className="stats-help">Focused time out of the time FocusRot was watching.</dd>
         </div>
         <div>
           <dt>Session length</dt>
           <dd>{formatDuration(stats.sessionLengthMs)}</dd>
-          <p>How long it ran. Pause is left out.</p>
+          <dd className="stats-help">How long it ran. Pause is left out.</dd>
         </div>
         <div>
           <dt>Elapsed time</dt>
           <dd>{formatDuration(stats.elapsedMs)}</dd>
-          <p>The whole sitting, pause included.</p>
+          <dd className="stats-help">The whole sitting, pause included.</dd>
         </div>
       </dl>
       <DriftBar drifts={stats.drifts} trackedMs={stats.trackedMs} />
-      <button className="start-button" onClick={onFinish}>
+      <button className="finish-button" onClick={onFinish}>
         Finish
       </button>
     </main>
