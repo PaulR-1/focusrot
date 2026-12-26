@@ -1,12 +1,16 @@
 import { focusRate, goalFromStored, isCleanRun, levelFor, rankFor, streakDays, summarize, weekNumber, weekStart, withOnline, xpFor } from "../src/game/progress.ts";
+import { finishDrift, START_LOG, stepDrift } from "../src/game/timeline.ts";
 import { elapsedMs, endClock, formatDuration, pauseClock, resumeClock, sessionLengthMs, startClock } from "../src/sessionClock.ts";
 import { memeIsTooLong } from "../src/memes.ts";
 import { nextPresence } from "../src/screens/usePresence.ts";
 import { BUCKET_MINUTES, bucketFor, curvePosition, stackDots, topPercent } from "../src/online/curve.ts";
 import { addPending, cleanNickname, onlineMemeId, subtractSent } from "../src/online/scoreMath.ts";
 import type { PastSession } from "../src/storage/focusDb.ts";
+import { setTimerHost, startFrameLoop } from "../src/tracking/frameTimer.ts";
+import { tabTitle } from "../src/tracking/tabTitle.ts";
 import { clampTrim } from "../src/trimMedia.ts";
 import { handInFaceBox, NO_LOCK, shouldersNearLock, stepLock, type FaceBox, type FaceLock, type FaceSpot } from "../src/tracking/faceLock.ts";
+import { DEMO_GONE, demoReading } from "../src/tracking/demoGaze.ts";
 import { angleFromStored, anglesFromStored, focusState, gazeYaw, restartFocus, SAFE_COLORS, showMeme, START_FOCUS, stepFocus, type Angle, type Focus, type FocusReading } from "../src/tracking/focusState.ts";
 
 const safe = { yaw: 0, pitch: -10 };
@@ -172,6 +176,82 @@ const flashed = run(hid, lookingAway, 1);
 check("the meme stays hidden for 3 seconds after it appears", showMeme(shown) && !showMeme(hid) && flashed.redness >= 1 && !showMeme(flashed));
 const afterGap = run(flashed, lookingAway, 3);
 check("the meme can pop again after the 3 second gap", showMeme(afterGap) && afterGap.distractions === 1);
+
+function record(steps: [FocusReading, number][]) {
+  let f = START_FOCUS;
+  let log = START_LOG;
+  for (const [reading, seconds] of steps) {
+    for (let i = 0; i < Math.round(seconds * 30); i++) {
+      const next = stepFocus(f, reading, [safe], FRAME);
+      log = stepDrift(log, reading, next.focusedMs > f.focusedMs, next.trackedMs - f.trackedMs);
+      f = next;
+    }
+  }
+  return finishDrift(log);
+}
+const oneAway = record([[onWork, 10], [lookingAway, 5], [onWork, 20]]);
+check(
+  "a look-away is recorded with its start, length and type",
+  JSON.stringify(oneAway) === JSON.stringify({ drifts: [{ startMs: 10_000, lengthMs: 5000, kind: "looked-away" }], longestFocusMs: 20_000 }),
+  JSON.stringify(oneAway),
+);
+const blips = record(Array.from({ length: 10 }, (): [FocusReading, number][] => [[onWork, 3], [lookingAway, 0.5]]).flat());
+check("gaps under 1 second are not drifts", blips.drifts.length === 0 && blips.longestFocusMs === 30_000, JSON.stringify(blips));
+const flicker = record([[onWork, 10], [lookingAway, 2], [onWork, 0.3], [lookingAway, 2], [onWork, 5]]);
+check("a return under 1 second does not end a drift", flicker.drifts.length === 1 && flicker.drifts[0].lengthMs === 4300, JSON.stringify(flicker));
+const cutOff = record([[onWork, 5], [lookingAway, 3]]);
+check("stopping closes an open drift", cutOff.drifts.length === 1 && cutOff.drifts[0].lengthMs === 3000, JSON.stringify(cutOff));
+const mostlyGone = record([[onWork, 5], [lookingAway, 1], [leftChair, 6], [onWork, 5]]);
+check(
+  "a mixed drift takes the type with the most time",
+  mostlyGone.drifts.length === 1 && mostlyGone.drifts[0].kind === "left-chair" && mostlyGone.drifts[0].lengthMs === 7000,
+  JSON.stringify(mostlyGone),
+);
+check("looking down is its own type of drift", record([[onWork, 5], [lookingDown, 3], [onWork, 5]]).drifts[0]?.kind === "looked-down");
+check("a hand over the face is not a drift", record([[onWork, 5], [handOverFace, 5], [onWork, 2]]).drifts.length === 0);
+
+const demoSafe = [{ yaw: 0, pitch: 0 }];
+const demoAt = (x: number, y: number) => demoReading(x, y, 1200, 800);
+check("the middle of the demo window is on the work", run(START_FOCUS, demoAt(600, 400), 5, demoSafe).redness === 0);
+check(
+  "the demo box is the middle half of the window",
+  [[301, 400], [899, 400], [600, 201], [600, 599]].every(([x, y]) => run(START_FOCUS, demoAt(x, y), 1, demoSafe).redness === 0) &&
+    [[299, 400], [901, 400], [600, 199], [600, 601]].every(([x, y]) => run(START_FOCUS, demoAt(x, y), 1, demoSafe).redness > 0),
+);
+const corners = [[0, 0], [1200, 0], [0, 800], [1200, 800]].map(([x, y]) => run(START_FOCUS, demoAt(x, y), 7, demoSafe).distractions);
+check("7 seconds in any corner of the demo is exactly 1 Bonk", corners.join() === "1,1,1,1", corners.join());
+check("the mouse leaving the demo window is leaving the chair", focusState(run(START_FOCUS, DEMO_GONE, 2, demoSafe)) === "left-chair");
+
+check("the tab title follows a long look-away", tabTitle(true, away) === "Look back · FocusRot" && tabTitle(true, bonk) === "BONK! · FocusRot");
+check("the tab title calls you back to the chair", tabTitle(true, run(START_FOCUS, leftChair, 2)) === "Come back · FocusRot");
+check(
+  "the tab title is plain on the work, after a blink, and when not watching",
+  tabTitle(true, START_FOCUS) === "FocusRot" && tabTitle(true, run(START_FOCUS, lookingAway, 1)) === "FocusRot" && tabTitle(false, bonk) === "FocusRot",
+);
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+let ticks = 0;
+let hosted = 0;
+const miniTimers = {
+  setTimeout: (callback: () => void, ms: number) => {
+    hosted++;
+    return setTimeout(callback, ms);
+  },
+  clearTimeout,
+} as unknown as Window;
+const stopLoop = startFrameLoop(() => ticks++, 5);
+setTimerHost(miniTimers);
+await wait(100);
+const onMini = ticks;
+check("the frame loop runs on the mini window's timers", onMini > 0 && hosted >= onMini, `${onMini} ticks`);
+setTimerHost(null);
+hosted = 0;
+await wait(100);
+check("the frame loop keeps ticking after the mini window closes", ticks > onMini && hosted === 0, `${ticks - onMini} ticks`);
+stopLoop();
+const atStop = ticks;
+await wait(50);
+check("the frame loop stops when tracking stops", ticks === atStop);
 
 const storedSingle = angleFromStored({ yaw: 4, pitch: 5 });
 const storedList = angleFromStored([{ yaw: 1, pitch: 2 }, { yaw: 8, pitch: 9 }]);
