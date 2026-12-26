@@ -13,7 +13,7 @@ FocusRot is a React page that opens in Chrome on your laptop. The code is writte
 
 Chrome uses the laptop camera. MediaPipe looks at that camera picture on the laptop and finds your face and eyes. FocusRot compares where your eyes are now with the safe angle it saved when you looked at your laptop, phone, or notebook. If your face leaves the camera, FocusRot treats that as leaving your chair.
 
-Your profile photo, favourite meme, chosen bonk meme, safe angle, and past sessions are saved in IndexedDB. That drawer stays in Chrome on this laptop after you close the page. The camera video is not uploaded.
+Your profile photo, favourite meme, chosen bonk meme, safe angle, and past sessions are saved in IndexedDB. That drawer stays in Chrome on this laptop after you close the page. The camera video is not uploaded. If you sign in, your nickname and focus times are also kept online in Firebase.
 
 A separate installable app can wait until this Chrome version works.
 
@@ -115,6 +115,21 @@ PRD ref: `prd.md > On-work border`, `prd.md > Leaving the work`, `prd.md > Leavi
 
 PRD ref: `prd.md > XP, ranks and the daily goal`.
 
+### Online Scores
+
+Everything online is in `src/online/`, loaded with a dynamic `import()` after the first paint, so it does not slow the start or the tracking.
+
+- `config.ts` connects to the Firebase project. The config is public by design.
+- `account.ts` signs in with a Google popup, watches the player's two records, saves the nickname, and deletes online data.
+- `scores.ts` keeps finished sessions in the `pendingScore` setting and sends them in one transaction. It clears them only after that succeeds. Browser locks keep two tabs from sending the same score, and a slow upload never delays saving the next session.
+- `scoreMath.ts` holds the plain rules, tested by `scripts/check-logic.ts`.
+
+There is no server code. `firestore.rules` does the checking: you can write only your own records, totals never go down, tracked time cannot grow by more than the time since your last score, and a week's score must grow by exactly as much as your totals in the same write. Someone can still fake a score slowly, by claiming time they did not track.
+
+`npm run check:rules` tests the rules against a local test database. To try the app without touching the real project, run `npm run firebase:local` and `npm run dev:local`. Both need Java 21.
+
+PRD ref: `prd.md > Playing online`.
+
 ### Session Controls and Timer
 
 Runs start, pause, play, and stop. Session length excludes paused time. Elapsed time includes it. Stop saves the session once: a clock that has already ended is not saved again.
@@ -135,7 +150,7 @@ PRD ref: `prd.md > Session history`.
 
 ## Data Model
 
-All of this lives in IndexedDB in Chrome on this laptop.
+This lives in IndexedDB in Chrome on this laptop.
 
 - **Profile:** name, photo, and favourite meme.
 - **Meme library:** three built-in memes with pictures and sounds, plus up to 20 you add. An added meme can include a sound or a video of at most 15 seconds. Your chosen bonk meme is saved separately.
@@ -143,8 +158,16 @@ All of this lives in IndexedDB in Chrome on this laptop.
 - **Current session:** running, paused, or ended; start time; paused time; Bonk count; chosen meme.
 - **Past sessions:** session length, elapsed time, Bonk count, and optional `focusedMs` and `trackedMs`. Older sessions lack those two and show "—". The home page lists each line and sums them into Bonks, focused time, session count, the day streak, and the game progress.
 - **Daily goal:** focused minutes, saved as `dailyGoalMinutes`. Anything other than 15, 30, 60, or 120 reads as 60.
+- **Waiting score:** `pendingScore`, the player id with focused and tracked seconds that are not online yet.
 
 Closing Chrome keeps this data. Clearing the site's browser data removes it. Settings can delete past sessions without touching the profile, memes, or safe angle.
+
+Signed-in players also have two kinds of records in Firestore:
+
+| Path | Fields |
+| --- | --- |
+| `players/{uid}` | `nickname`, `favouriteMemeId` or null, `totalFocusedSec`, `totalTrackedSec`, `lastScoreAt`, `joinedWeek` |
+| `weeks/{weekNumber}/scores/{uid}` | `nickname`, `favouriteMemeId` or null, `focusedSec`, `trackedSec` |
 
 ## File Structure
 
@@ -160,6 +183,11 @@ project/
 │   ├── sessionClock.ts
 │   ├── game/
 │   │   └── progress.ts
+│   ├── online/
+│   │   ├── account.ts
+│   │   ├── config.ts
+│   │   ├── scoreMath.ts
+│   │   └── scores.ts
 │   ├── screens/
 │   │   ├── Home.tsx
 │   │   ├── AccountMenu.tsx
@@ -190,7 +218,7 @@ project/
 - **MediaPipe Face Landmarker for Web** — face and eye points in Chrome. No key, account, or fee. Documentation: https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker/web_js
 - **React, TypeScript, and Vite** — local app tools. No account or fee. Documentation: https://react.dev/, https://www.typescriptlang.org/docs/, https://vite.dev/guide/
 - **IndexedDB** — built into Chrome. No account or fee. Documentation: https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API
-- No hosted database, login service, or deployment service is planned.
+- **Firebase Authentication and Firestore** — Google sign-in and online scores, on the free plan with billing off. Documentation: https://firebase.google.com/docs
 
 ## Important Failure Modes
 
@@ -202,7 +230,7 @@ project/
 
 - **A Chrome page** instead of an installed app. You asked to open it in Chrome now and think about an app after the basics work.
 - **MediaPipe on the laptop** instead of a paid camera service. The video stays on the computer.
-- **IndexedDB for one person** instead of accounts and friend rooms. Friends are later in `scope.md > Later`.
+- **IndexedDB first, with optional sign-in** instead of required accounts and friend rooms. Friends are later in `scope.md > Later`.
 - **Your own meme images, up to 20, shrunk before they are saved** instead of random choice, sound, and text-to-speech. Those extras stay deferred in `prd.md > Deferred From the POC`. The demo video still needs permission for any copyrighted meme or music.
 
 ## Decisions and Open Issues

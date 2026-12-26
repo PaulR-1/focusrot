@@ -11,6 +11,8 @@ You calibrate where your work is, start a session, and a glowing border shows wh
 - Built-in memes with sound, plus your own pictures, sounds and videos trimmed to 15 seconds
 - Pause and stop, session length, elapsed time and Bonk count
 - Session history, totals and a day streak
+- XP, levels, weekly ranks and a daily goal
+- Optional Google sign-in to save your score online
 
 ## Run it
 
@@ -28,17 +30,20 @@ Open the address Vite prints and allow the camera. No API keys are needed.
 | `npm run dev` | Starts the app locally |
 | `npm run build` | Type-checks and builds to `dist/` |
 | `npm run preview` | Serves the built app |
-| `npm run check` | Checks the focus, timer and trim logic |
+| `npm run check` | Checks the focus, timer, trim and score logic |
+| `npm run check:rules` | Checks the database rules on a local test database. Needs Java 21 |
 
 ## Privacy
 
-Camera video is processed on your device and is not uploaded. Your profile, memes, calibration and sessions are stored in your browser with IndexedDB. The app does need the internet to download the MediaPipe models and a Google font.
+Camera video is processed on your device and is not uploaded. Your profile, memes, calibration and sessions are stored in your browser with IndexedDB. Signing in with Google is optional. If you do, your nickname, a built-in favourite meme and your focus times are stored online in Firebase, where other signed-in players can see them. Google sign-in also keeps your name and email, which other players do not see. You can delete your online data from Profile. The app does need the internet to download the MediaPipe models and a Google font.
 
 ## Project layout
 
 - `src/screens/`: the screens and overlays
 - `src/tracking/`: camera, face tracking and focus logic
 - `src/storage/`: IndexedDB
+- `src/game/`: XP, ranks, streak and the daily goal
+- `src/online/`: sign-in and online scores
 - `public/default-memes/`: built-in memes and sounds
 - `docs/`: [product requirements](docs/prd.md), [technical spec](docs/spec.md) and [suggested changes](docs/suggestions.md)
 

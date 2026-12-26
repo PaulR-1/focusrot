@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { DAILY_GOALS, goalFromStored, summarize } from "../game/progress";
+import { DAILY_GOALS, goalFromStored, summarize, withOnline } from "../game/progress";
 import type { Meme } from "../memes";
+import type { Account } from "../online/account";
 import MemePreview from "./MemePreview";
 import { formatDuration } from "../sessionClock";
 import { getSetting, listSessions, setSetting, type PastSession } from "../storage/focusDb";
@@ -19,6 +20,7 @@ export default function Home({
   onOpenSession,
   onOpenSettings,
   sessionsEpoch,
+  account,
 }: {
   onStart: () => void;
   memes: Meme[];
@@ -29,6 +31,7 @@ export default function Home({
   onOpenSession: (session: PastSession) => void;
   onOpenSettings: () => void;
   sessionsEpoch: number;
+  account: Account | null | undefined;
 }) {
   const [sessions, setSessions] = useState<PastSession[] | null>(null);
   const [goal, setGoal] = useState(() => goalFromStored(undefined));
@@ -47,7 +50,7 @@ export default function Home({
   };
 
   const chosen = memes.find((meme) => meme.id === chosenMemeId) ?? memes[0];
-  const progress = sessions && summarize(sessions, Date.now());
+  const progress = sessions && withOnline(summarize(sessions, Date.now()), account ?? null);
   const todayMinutes = Math.floor((progress?.todayFocusedMs ?? 0) / 60_000);
   const distractions = sessions?.reduce((total, session) => total + session.distractions, 0) ?? 0;
   const recent = sessions ? [...sessions].slice(0, 8).reverse() : [];
@@ -59,7 +62,7 @@ export default function Home({
         <header className="home-header">
           <img className="app-icon" src="/focusrot-logo.png" alt="" />
           <h1>FocusRot</h1>
-          <AccountMenu memes={memes} onOpenSettings={onOpenSettings} />
+          <AccountMenu memes={memes} onOpenSettings={onOpenSettings} account={account} progress={progress} />
         </header>
 
         <section className="home-card home-launch" aria-label="Start session">

@@ -105,7 +105,18 @@ Everything here comes from the sessions saved in this browser, with no sign-in.
 - **Daily goal.** 15, 30, 60, or 120 focused minutes. It starts at 60. Today is your own local day.
 - **Clean run.** The stats screen says "Clean run" for a session with zero Bonks and at least 5 focused minutes.
 
-Sessions saved before focused time was counted earn 0 XP and still count for the streak. Deleting past sessions in Settings also clears XP, level, rank, and streak, and the confirm message says so.
+Sessions saved before focused time was counted earn 0 XP and still count for the streak. Deleting past sessions in Settings also clears XP, level, rank, and streak on this device, and the confirm message says so.
+
+### Playing online
+
+Signing in is optional. Signed out or offline, everything else works the same.
+
+- **Sign in.** While you are signed out, the account menu shows "Sign in" above Profile. Profile also has "Sign in with Google", at the top until you have joined. The first time, you pick a nickname of 3 to 20 characters and press Save.
+- **Your score.** A session finished while signed in adds its focused and tracked seconds to your online total and to this week. Sessions finished while signed out never go online.
+- **No internet.** The score waits on the device and goes up when the internet is back or the app opens again. A score that waits past Monday counts for the new week.
+- **XP and rank.** The home page uses the larger of the device and online numbers, so signing in never lowers them. The streak and the daily goal stay on the device.
+- **What other players see.** Your nickname, a built-in favourite meme, and your focus times. Your photo, your own memes, and your camera video never leave the device. Google sign-in keeps your name and email, and other players do not see them.
+- **Delete my online data.** After a confirm, this deletes your nickname, every weekly score, and your sign-in record, then signs you out. Google may ask for a fresh sign-in before it deletes the sign-in record, and the screen says so.
 
 ## States and Boundaries
 
@@ -132,7 +143,7 @@ Sessions saved before focused time was counted earn 0 XP and still count for the
 - If the camera is off or your face cannot be seen when you press start, a notification tells you to unblock the camera and show your face. FocusRot waits until it can see your face before "Session Start!" You confirmed that wait.
 - Pause shows "Session Pause" in the same font as "Session Start!" and stays on that screen until you unpause. You press the play button in the pause button’s place to unpause.
 - Settings shows the camera, sound, and history. From the session bubble it also shows the safe angle. Recalibrate saves a new safe eye angle. Forget drops the saved angle. Camera shows whether the camera is allowed, and can ask Chrome to allow it. Meme volume covers the bonk and your meme sounds. Ambient volume covers clicks, the 3-2-1 countdown, and the sounds when a session starts and ends. History can delete every saved session after you confirm.
-- Profile shows a name, a profile photo, and a favourite meme. The favourite meme is a display. It does not pick the meme for today's session. The name and photo open from the account menu.
+- Profile shows a name, a profile photo, a favourite meme, rank, streak, total focused time, and the leaderboard sign-in. The favourite meme is a display. It does not pick the meme for today's session. The name and photo open from the account menu.
 - There are sample memes, and you can add up to 20 of your own images. Before a session starts, you choose which one will bonk you. Adding your own image was brought in with the home-screen polish. Random choice, custom audio, and text-to-speech stay out.
 - The chosen meme bonks you when the border finishes turning red. It does not bonk the instant you look away. You already answered this. One distraction is counted then.
 - Stop shows "Session End," then a black fade, then the session analytics and a Finish button. Finish returns to the home page. The analytics are focused time, focus rate, session length, elapsed time, and distraction count. The session is saved on Stop, not on Finish.

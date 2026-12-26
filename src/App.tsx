@@ -11,6 +11,7 @@ import { usePresence } from "./screens/usePresence";
 import TitleCard from "./screens/TitleCard";
 import { elapsedMs, endClock, pauseClock, resumeClock, sessionLengthMs, startClock, type Clock } from "./sessionClock";
 import { addSession, deleteSetting, getSetting, setSetting, type PastSession } from "./storage/focusDb";
+import type { Account } from "./online/account";
 import type { ProfileData } from "./screens/Profile";
 import type { Reading } from "./tracking/faceTracking";
 import { anglesFromStored, restartFocus, SAFE_COLORS, START_FOCUS, stepFocus, type Angle, type Focus, type Rgb } from "./tracking/focusState";
@@ -60,6 +61,10 @@ export default function App() {
   const safeRef = useRef<Angle[]>([]);
   const focusRef = useRef<Focus>(START_FOCUS);
   const clockRef = useRef<Clock | null>(null);
+  /** Null when signed out, undefined until Firebase has said which. */
+  const [account, setAccount] = useState<Account | null>();
+  const accountRef = useRef<Account | null>(undefined);
+  accountRef.current = account;
 
   useEffect(() => {
     getSetting<string>("chosenMemeId").then((id) => id && setChosenMemeId(id));
@@ -87,6 +92,32 @@ export default function App() {
       setAmbientVolumeState(saved);
     });
   }, []);
+
+  // Firebase loads in its own file after the first paint, so it does not slow the start or the tracking.
+  useEffect(() => {
+    let gone = false;
+    let stopWatching = () => {};
+    import("./online/account").then(({ watchAccount }) => {
+      if (!gone) stopWatching = watchAccount(setAccount);
+    }).catch(() => setAccount(null));
+    return () => {
+      gone = true;
+      stopWatching();
+    };
+  }, []);
+
+  const uid = account?.uid;
+  const hasNickname = Boolean(account?.nickname);
+  // A score that could not be sent goes up when the app opens, or when the internet comes back.
+  useEffect(() => {
+    if (!uid || !hasNickname) return;
+    const send = () => {
+      import("./online/scores").then(({ sendPending }) => sendPending()).catch(() => {});
+    };
+    send();
+    window.addEventListener("online", send);
+    return () => window.removeEventListener("online", send);
+  }, [uid, hasNickname]);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -226,6 +257,8 @@ export default function App() {
     setStats(finished);
     // Storage can fail (e.g. private mode). The stats still show, and Finish still returns home.
     addSession({ ...finished, finishedAt: now }).catch(() => {});
+    const player = accountRef.current?.uid;
+    if (player) import("./online/scores").then(({ addScore }) => addScore(player, focusedMs, trackedMs)).catch(() => {});
     setPhase("ending");
   };
 
@@ -266,6 +299,7 @@ export default function App() {
           onOpenSession={openPastSession}
           onOpenSettings={() => setSettingsOpen(true)}
           sessionsEpoch={sessionsEpoch}
+          account={account}
         />
       )}
       {phase === "calibrating" && (
