@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { finishDrift, START_LOG, stepDrift, type DriftLog } from "./game/timeline";
 import { isCustomMeme, memeById, reviveMeme, SAMPLE_MEMES, storedMeme, type Meme } from "./memes";
 import Calibration from "./screens/Calibration";
 import FaceSquare from "./screens/FaceSquare";
@@ -60,6 +61,7 @@ export default function App() {
   trackingFocusRef.current = trackingFocus;
   const safeRef = useRef<Angle[]>([]);
   const focusRef = useRef<Focus>(START_FOCUS);
+  const driftRef = useRef<DriftLog>(START_LOG);
   const clockRef = useRef<Clock | null>(null);
   /** Null when signed out, undefined until Firebase has said which. */
   const [account, setAccount] = useState<Account | null>();
@@ -162,8 +164,11 @@ export default function App() {
 
   const onReading = useCallback((reading: Reading, seconds: number) => {
     if (!trackingFocusRef.current || safeRef.current.length === 0) return;
-    focusRef.current = stepFocus(focusRef.current, reading, safeRef.current, seconds);
-    setFocus(focusRef.current);
+    const before = focusRef.current;
+    const next = stepFocus(before, reading, safeRef.current, seconds);
+    driftRef.current = stepDrift(driftRef.current, reading, next.focusedMs > before.focusedMs, next.trackedMs - before.trackedMs);
+    focusRef.current = next;
+    setFocus(next);
   }, []);
 
   const cameraOn = CAMERA_PHASES.includes(phase);
@@ -185,6 +190,7 @@ export default function App() {
   const onCalibrated = (safes: Angle[]) => {
     saveAngles(safes);
     focusRef.current = START_FOCUS;
+    driftRef.current = START_LOG;
     setFocus(START_FOCUS);
     setCaptureIndex(0);
     setPhase("starting");
@@ -253,6 +259,7 @@ export default function App() {
       distractions,
       focusedMs,
       trackedMs,
+      ...finishDrift(driftRef.current),
     };
     setStats(finished);
     // Storage can fail (e.g. private mode). The stats still show, and Finish still returns home.
