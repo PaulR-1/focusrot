@@ -1,6 +1,6 @@
 import { FaceLandmarker, FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
 import type { Classifications, NormalizedLandmark } from "@mediapipe/tasks-vision";
-import { handInFaceBox, holdLock, measureFace, shouldersNearLock, type FaceBox, type FaceSpot } from "./faceLock";
+import { handInFaceBox, measureFace, NO_LOCK, shouldersNearLock, stepLock, type FaceBox, type FaceSpot } from "./faceLock";
 import { gazeYaw, HEAD_WEIGHT } from "./focusState";
 
 const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm";
@@ -137,19 +137,29 @@ function score(shapes: Classifications, name: string): number {
 const toDegrees = (rad: number) => (rad * 180) / Math.PI;
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 
-/** Runs face tracking on every video frame. Returns a function that stops it. */
+export type FrameTracking = {
+  stop: () => void;
+  /** Follow the largest face from the next frame on. Called when calibration starts. */
+  pickFace: () => void;
+  /** Forget who was followed and use the largest face. Called when recalibrating, so a new distance cannot lock you out. */
+  releaseFace: () => void;
+};
+
+/** Runs face tracking on every video frame. */
 export function trackFrames(
   video: HTMLVideoElement,
   trackers: Trackers,
   onReading: (reading: Reading) => void,
-): () => void {
+): FrameTracking {
   let timerId = 0;
   let lastTime = -1;
-  let lock: FaceSpot | null = null;
+  let lastTick = 0;
+  let lock = NO_LOCK;
+  let picking = false;
   let lastBox: FaceBox | null = null;
 
   const missing = (): Reading => {
-    const pose = poseNearLock(trackers.pose, video, lock, lastBox);
+    const pose = poseNearLock(trackers.pose, video, lock.spot, lastBox);
     return {
       faceVisible: false,
       bodyVisible: pose.bodyVisible,
@@ -166,8 +176,12 @@ export function trackFrames(
     timerId = window.setTimeout(tick, FRAME_INTERVAL_MS);
     if (video.readyState < 2 || video.currentTime === lastTime) return;
     lastTime = video.currentTime;
+    const now = performance.now();
+    // Hidden tabs can slow frames to about one per second, so allow up to that.
+    const seconds = lastTick ? Math.min(1, (now - lastTick) / 1000) : 0;
+    lastTick = now;
 
-    const result = trackers.face.detectForVideo(video, performance.now());
+    const result = trackers.face.detectForVideo(video, now);
     const aspect = video.videoHeight / video.videoWidth || 1;
     const landmarks = result.faceLandmarks ?? [];
     const blendshapes = result.faceBlendshapes ?? [];
@@ -181,8 +195,9 @@ export function trackFrames(
       seen.push({ ...face, points, shapes });
     }
 
-    const held = holdLock(lock, seen.map((face) => face.spot));
+    const held = stepLock(lock, seen.map((face) => face.spot), seconds, picking);
     lock = held.lock;
+    if (held.chosen) picking = false;
     const chosen = seen.find((face) => face.spot === held.chosen);
     if (chosen) lastBox = chosen.box;
     if (!chosen) {
@@ -226,5 +241,14 @@ export function trackFrames(
   };
 
   tick();
-  return () => clearTimeout(timerId);
+  return {
+    stop: () => clearTimeout(timerId),
+    pickFace: () => {
+      picking = true;
+    },
+    releaseFace: () => {
+      lock = NO_LOCK;
+      picking = false;
+    },
+  };
 }
