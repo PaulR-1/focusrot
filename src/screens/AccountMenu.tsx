@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import type { Progress } from "../game/progress";
 import type { Meme } from "../memes";
+import type { Account } from "../online/account";
 import { getSetting } from "../storage/focusDb";
 import Profile, { type ProfileData } from "./Profile";
 import { usePresence } from "./usePresence";
@@ -13,9 +15,20 @@ function MenuIcon({ children }: { children: ReactNode }) {
   );
 }
 
-export default function AccountMenu({ memes, onOpenSettings }: { memes: Meme[]; onOpenSettings: () => void }) {
+export default function AccountMenu({
+  memes,
+  onOpenSettings,
+  account,
+  progress,
+}: {
+  memes: Meme[];
+  onOpenSettings: () => void;
+  account: Account | null | undefined;
+  progress: Progress | null;
+}) {
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [signInNow, setSignInNow] = useState(false);
   const menuPresence = usePresence(open);
   const profilePresence = usePresence(profileOpen);
   const [profile, setProfile] = useState<ProfileData>({});
@@ -72,10 +85,27 @@ export default function AccountMenu({ memes, onOpenSettings }: { memes: Meme[]; 
             onTransitionEnd={menuPresence.onTransitionEnd}
           >
               {profile.name?.trim() && <p className="account-name">{profile.name.trim()}</p>}
+              {account === null && (
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false);
+                    setSignInNow(true);
+                    setProfileOpen(true);
+                  }}
+                >
+                  <MenuIcon>
+                    <path d="M14 4.75h3.5a1.75 1.75 0 0 1 1.75 1.75v11a1.75 1.75 0 0 1-1.75 1.75H14" />
+                    <path d="M4.75 12h9.5M10.75 8.5l3.5 3.5-3.5 3.5" />
+                  </MenuIcon>
+                  Sign in
+                </button>
+              )}
               <button
                 role="menuitem"
                 onClick={() => {
                   setOpen(false);
+                  setSignInNow(false);
                   setProfileOpen(true);
                 }}
               >
@@ -107,6 +137,9 @@ export default function AccountMenu({ memes, onOpenSettings }: { memes: Meme[]; 
         createPortal(
           <Profile
             memes={memes}
+            account={account}
+            signInNow={signInNow}
+            progress={progress}
             onClose={() => setProfileOpen(false)}
             onChange={setProfile}
             phase={profilePresence.phase}

@@ -85,6 +85,17 @@ export function streakDays(sessions: PastSession[], now: number): number {
   return streak;
 }
 
+export type OnlineTotals = { totalFocusedSec: number; weekFocusedSec: number };
+
+/** Uses the larger of the device and online numbers, so signing in never lowers XP or rank. */
+export function withOnline(progress: Progress, online: OnlineTotals | null): Progress {
+  if (!online) return progress;
+  const totalFocusedMs = Math.max(progress.totalFocusedMs, online.totalFocusedSec * 1000);
+  const weekFocusedMs = Math.max(progress.weekFocusedMs, online.weekFocusedSec * 1000);
+  const xp = xpFor(totalFocusedMs);
+  return { ...progress, totalFocusedMs, weekFocusedMs, xp, level: levelFor(xp), rank: rankFor(weekFocusedMs) };
+}
+
 export function summarize(sessions: PastSession[], now: number): Progress {
   const week = weekNumber(now);
   const today = dayKey(now);

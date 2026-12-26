@@ -2091,6 +2091,13 @@ button {
   -webkit-backdrop-filter: blur(20px) saturate(135%);
 }
 
+/* Inside the item, because the menu cuts off anything outside it. */
+.account-menu button:focus-visible,
+.bubble-menu button:focus-visible {
+  outline-offset: -4px;
+  border-radius: 12px;
+}
+
 .account-menu button:hover,
 .bubble-menu button:hover {
   background: rgba(94, 245, 153, 0.14);
