@@ -1,0 +1,61 @@
+/* The camera, the frame around it, the face square and the bubble. */
+.camera {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.face-square {
+  position: absolute;
+  border: 3px solid;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+/* A flat frame in the live colour. The spread fills everything outside the rounded window. */
+.focus-border {
+  position: absolute;
+  inset: 22px;
+  border-radius: 64px;
+  box-shadow: 0 0 0 80px var(--focus);
+  pointer-events: none;
+}
+
+.bubble {
+  position: absolute;
+  top: 46px;
+  right: 46px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+/* A small eye. Its iris takes the live colour as well. */
+.bubble-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.bubble-icon span {
+  width: 50px;
+  height: 50px;
+  border: 12px solid var(--focus);
+  border-radius: 50%;
+  background: var(--pupil);
+}
+
+.bubble-icon:focus-visible {
+  outline-color: var(--pupil);
+  outline-offset: 0;
+}

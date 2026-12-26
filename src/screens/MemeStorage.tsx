@@ -196,13 +196,13 @@ export default function MemeStorage({
 
   return (
     <>
-      <section className="home-card home-card--memes">
-        <h2>Meme storage</h2>
+      <section className="home-section">
+        <h2 id="memes" tabIndex={-1}>Meme storage</h2>
         <p className="muted">
           {full ? "Storage holds 20 of your own memes." : `Pick the meme that bonks you this session. ${MEME_LENGTH_MESSAGE}`}
         </p>
-        <div className="meme-sheet-body">
-          <div className="meme-sheet-scroll" ref={scrollRef}>
+        <div className="meme-list">
+          <div className="meme-scroll" ref={scrollRef}>
             <div className="meme-grid">
         {memes.map((meme) => (
           <div className="meme-slot" key={meme.id}>
@@ -250,7 +250,7 @@ export default function MemeStorage({
             </button>
           )}
         </div>
-        {error && <p className="meme-note meme-note--error">{error}</p>}
+        {error && <p className="meme-error">{error}</p>}
       </section>
       <input ref={imageInput} className="meme-file" type="file" accept="image/*" hidden onChange={onImage} />
       <input ref={audioInput} className="meme-file" type="file" accept="audio/*" hidden onChange={onAudio} />
@@ -258,7 +258,7 @@ export default function MemeStorage({
       {sheet.mounted && (
         <MemeSheetFrame phase={sheet.phase} titleId="meme-add-title" onClose={closeDraft} onTransitionEnd={sheet.onTransitionEnd}>
           <h2 id="meme-add-title">Add a meme</h2>
-          <div className="meme-add-card">
+          <div className="meme-draft">
           {step === "pick" && (
             <>
               <p>Add a picture or a video. {MEME_LENGTH_MESSAGE}</p>
@@ -278,7 +278,7 @@ export default function MemeStorage({
           {draft && step !== "pick" && (
             <>
               {draft.kind === "image" && (
-                <MemePreview className="meme-add-card-preview" meme={{ ...draft, id: "draft", ending: "bonk" }} />
+                <MemePreview className="meme-draft-preview" meme={{ ...draft, id: "draft", ending: "bonk" }} />
               )}
               {draft.trimStart != null && draft.trimEnd != null && draft.duration != null && (draft.kind === "video" || draft.previewSrc) && (
                 <MemeTrim
@@ -290,7 +290,7 @@ export default function MemeStorage({
                   onChange={(trimStart, trimEnd) => setDraft((current) => (current ? { ...current, trimStart, trimEnd } : current))}
                 />
               )}
-              <label>
+              <label className="profile-field">
                 Name
                 <input
                   value={draft.name}
@@ -361,7 +361,7 @@ function MemeSheetFrame({
   const ref = useDialog(onClose);
   return (
     <div
-      className="meme-sheet-backdrop"
+      className="settings-backdrop"
       data-phase={phase}
       onClick={() => {
         playDrop();
@@ -370,7 +370,7 @@ function MemeSheetFrame({
       onTransitionEnd={onTransitionEnd}
     >
       <div
-        className="meme-sheet home-card"
+        className="settings"
         ref={ref}
         role="dialog"
         aria-modal="true"

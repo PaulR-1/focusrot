@@ -1,17 +1,27 @@
 :root {
-  --bg: #030c07;
-  --surface: #0a2719;
-  --ink: #eafff2;
-  --ink-muted: #b9d7c4;
-  --line: rgba(151, 255, 193, 0.2);
-  --accent: #58f49d;
-  --accent-ink: #030c07;
-  --danger: #ff6b75;
-  --radius: 22px;
-  --font-display: Impact, "Arial Black", sans-serif;
-  --font-body: "Bricolage Grotesque", system-ui, sans-serif;
-  --focused: #58f49d;
-  --drift-away: #ffc857;
-  --drift-down: #5fa8ff;
-  --drift-chair: #ff6b75;
+  --bg: #12163a;
+  --surface: #1d2254;
+  --ink: #fffdf5;
+  --ink-muted: #c9cdf0;
+  --line: #454b8a;
+  --accent: #92ff5f;
+  --accent-ink: #0a0c22;
+  --danger: #f03a3a;
+  --radius: 28px;
+  --font-display: "Bagel Fat One", system-ui, sans-serif;
+  --font-body: "Onest", system-ui, sans-serif;
+  --focused: #92ff5f;
+  --drift-away: #f03a3a;
+  --drift-down: #ff8db4;
+  --drift-chair: #c9cdf0;
+
+  /* The eye */
+  --lid: #ff8db4;
+  --iris: #92ff5f;
+  --ring: #1f9e3a;
+  --ring-track: #cfe9c4;
+  --pupil: #0a0c22;
+  /* Red that stays readable as small text on the night colours. */
+  --danger-text: #ff9c9c;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }

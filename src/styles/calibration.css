@@ -1,0 +1,59 @@
+.calibration {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 24px;
+}
+
+.calibration-panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 28px;
+  width: min(760px, 100%);
+  padding: 20px 28px;
+  border: 4px solid var(--lid);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.calibration-panel img {
+  height: 120px;
+}
+
+.calibration-panel p {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.calibration-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.calibration-actions .pill-button {
+  min-height: 52px;
+  padding-inline: 1.6rem;
+  font-size: 18px;
+}
+
+/* Lines "Back" up with the text when it stands alone. */
+.calibration-actions .text-button:first-child {
+  padding-left: 0;
+}
+
+@media (max-width: 560px) {
+  .calibration-panel {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+
+  .calibration-panel img {
+    height: 72px;
+  }
+}

@@ -96,7 +96,7 @@ export default function Calibration({
   else if (status === "tracking-unavailable") message = "Face tracking is unavailable. Check your internet and reload.";
   else if (status === "camera-blocked") message = "Unblock the camera, then show your face.";
   else if (faceMissing) message = "Show your face so FocusRot can see where you are looking.";
-  else if (screen === "ask") message = "Save more than one angle? You can mark up to three spots, like the laptop and the notebook. Each one counts as on the work.";
+  else if (screen === "ask") message = "What are you studying with? Save each place you will look, up to three, like your laptop and your notebook.";
   else if (step.name === "countdown") {
     const spot = multiRef.current ? `Look at spot ${kept.length + 1}.` : "Look at your laptop, phone, or notebook.";
     message = `${spot} ${step.left}`;
@@ -113,35 +113,36 @@ export default function Calibration({
   return (
     <div className="calibration">
       <div className="calibration-panel">
-        <p>{message}</p>
-        <div className="calibration-actions">
-          {showAsk && (
-            <>
-              <button className="calibration-primary" onClick={() => begin(false)}>
-                Just one
+        <img src="/focusrot-logo.png" alt="" />
+        <div>
+          <p>{message}</p>
+          <div className="calibration-actions">
+            {showAsk && (
+              <>
+                <button className="pill-button pill-button--primary" onClick={() => begin(false)}>
+                  One place
+                </button>
+                <button className="pill-button" onClick={() => begin(true)}>
+                  More than one
+                </button>
+              </>
+            )}
+            {showCapture && (
+              <button className="pill-button pill-button--primary" onClick={() => startCountdown(keptRef.current.length)}>
+                {step.name === "failed" ? "Try again" : "Calibrate"}
               </button>
-              <button className="calibration-alt" onClick={() => begin(true)}>
-                More than one
+            )}
+            {showAnother && kept.length < MAX_SAVED_ANGLES && (
+              <button className="pill-button pill-button--primary" onClick={addAnother}>
+                Add another
               </button>
-            </>
-          )}
-          {showCapture && (
-            <button className="calibration-primary" onClick={() => startCountdown(keptRef.current.length)}>
-              {step.name === "failed" ? "Try again" : "Calibrate"}
-            </button>
-          )}
-          {showAnother && kept.length < MAX_SAVED_ANGLES && (
-            <button className="calibration-primary" onClick={addAnother}>
-              Add another
-            </button>
-          )}
-          {showAnother && (
-            <button className="calibration-alt" onClick={() => onCalibrated(kept)}>
-              Done
-            </button>
-          )}
-          <div className="calibration-secondary">
-            <button className="calibration-quiet" data-sound="drop" onClick={onCancel}>
+            )}
+            {showAnother && (
+              <button className="pill-button" onClick={() => onCalibrated(kept)}>
+                Done
+              </button>
+            )}
+            <button className="text-button" data-sound="drop" onClick={onCancel}>
               Back
             </button>
           </div>
