@@ -1,6 +1,9 @@
 node_modules/
 dist/
 
+# Logs from the local test database
+*-debug.log
+
 # Local credentials
 .env
 .env.*

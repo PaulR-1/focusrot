@@ -1,0 +1,103 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isMe(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Same numbering as weekNumber() in src/game/progress.ts: weeks start on Monday 00:00 UTC.
+    function currentWeek() {
+      let ms = request.time.toMillis() - 345600000;
+      return int((ms - ms % 604800000) / 604800000);
+    }
+
+    function validProfile(data) {
+      return data.nickname is string
+        && data.nickname.size() >= 3
+        && data.nickname.size() <= 20
+        && data.nickname.matches('^\\S(.*\\S)?$')
+        && data.favouriteMemeId in [null, 'tralalero', 'dust-baby', 'tung-tung'];
+    }
+
+    function playerPath(uid) {
+      return /databases/$(database)/documents/players/$(uid);
+    }
+
+    match /players/{uid} {
+      function validPlayer(data) {
+        return data.keys().hasOnly(['nickname', 'favouriteMemeId', 'totalFocusedSec', 'totalTrackedSec', 'lastScoreAt', 'joinedWeek'])
+          && data.keys().hasAll(['nickname', 'favouriteMemeId', 'totalFocusedSec', 'totalTrackedSec', 'lastScoreAt', 'joinedWeek'])
+          && validProfile(data)
+          && data.totalFocusedSec is int
+          && data.totalTrackedSec is int
+          && data.totalFocusedSec <= data.totalTrackedSec;
+      }
+
+      function scoreUnchanged() {
+        return request.resource.data.totalFocusedSec == resource.data.totalFocusedSec
+          && request.resource.data.totalTrackedSec == resource.data.totalTrackedSec
+          && request.resource.data.lastScoreAt == resource.data.lastScoreAt;
+      }
+
+      // Nobody can track more time than has passed since their last score. There is no allowance on top,
+      // because a script could collect it on every write.
+      function scoreGrew() {
+        let focused = request.resource.data.totalFocusedSec - resource.data.totalFocusedSec;
+        let tracked = request.resource.data.totalTrackedSec - resource.data.totalTrackedSec;
+        return request.resource.data.lastScoreAt == request.time
+          && focused >= 0
+          && tracked > 0
+          && focused <= tracked
+          && tracked * 1000 <= request.time.toMillis() - resource.data.lastScoreAt.toMillis();
+      }
+
+      allow read: if request.auth != null;
+      allow create: if isMe(uid)
+        && validPlayer(request.resource.data)
+        && request.resource.data.totalFocusedSec == 0
+        && request.resource.data.totalTrackedSec == 0
+        && request.resource.data.lastScoreAt == request.time
+        && request.resource.data.joinedWeek == currentWeek();
+      allow update: if isMe(uid)
+        && validPlayer(request.resource.data)
+        && request.resource.data.joinedWeek == resource.data.joinedWeek
+        && (scoreUnchanged() || scoreGrew());
+      allow delete: if isMe(uid);
+    }
+
+    match /weeks/{week}/scores/{uid} {
+      function validScore(data) {
+        return data.keys().hasOnly(['nickname', 'favouriteMemeId', 'focusedSec', 'trackedSec'])
+          && data.keys().hasAll(['nickname', 'favouriteMemeId', 'focusedSec', 'trackedSec'])
+          && validProfile(data)
+          && data.focusedSec is int
+          && data.trackedSec is int
+          && data.focusedSec >= 0
+          && data.trackedSec > 0
+          && data.focusedSec <= data.trackedSec;
+      }
+
+      // A week grows by exactly as much as the player's totals grow in the same write.
+      function matchesPlayer(oldFocused, oldTracked) {
+        let before = get(playerPath(uid)).data;
+        let after = getAfter(playerPath(uid)).data;
+        return request.resource.data.focusedSec - oldFocused == after.totalFocusedSec - before.totalFocusedSec
+          && request.resource.data.trackedSec - oldTracked == after.totalTrackedSec - before.totalTrackedSec
+          && request.resource.data.nickname == after.nickname
+          && request.resource.data.favouriteMemeId == after.favouriteMemeId;
+      }
+
+      allow read: if request.auth != null;
+      allow create: if isMe(uid)
+        && week == string(currentWeek())
+        && validScore(request.resource.data)
+        && matchesPlayer(0, 0);
+      allow update: if isMe(uid)
+        && week == string(currentWeek())
+        && validScore(request.resource.data)
+        && matchesPlayer(resource.data.focusedSec, resource.data.trackedSec);
+      allow delete: if isMe(uid);
+    }
+  }
+}

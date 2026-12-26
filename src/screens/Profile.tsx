@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type ChangeEvent, type TransitionEvent } from "react";
+import type { Progress } from "../game/progress";
 import type { Meme } from "../memes";
+import type { Account } from "../online/account";
+import { cleanNickname, NICKNAME_MAX, NICKNAME_MIN, onlineMemeId } from "../online/scoreMath";
+import { formatDuration } from "../sessionClock";
 import MemePreview from "./MemePreview";
 import { getSetting, setSetting } from "../storage/focusDb";
 import { playDrop } from "../uiSound";
@@ -30,12 +34,19 @@ function readPhoto(file: File): Promise<string> {
 
 export default function Profile({
   memes,
+  account,
+  signInNow,
+  progress,
   onClose,
   onChange,
   phase,
   onTransitionEnd,
 }: {
   memes: Meme[];
+  account: Account | null | undefined;
+  /** Opened from "Sign in", so Google's window opens right away. */
+  signInNow: boolean;
+  progress: Progress | null;
   onClose: () => void;
   onChange: (profile: ProfileData) => void;
   phase: PresencePhase;
@@ -43,6 +54,13 @@ export default function Profile({
 }) {
   const [profile, setProfile] = useState<ProfileData>({});
   const [confirmRemove, setConfirmRemove] = useState(false);
+  /** Null until the player types, so the saved nickname shows as soon as it loads. */
+  const [typedNickname, setTypedNickname] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const nickname = typedNickname ?? account?.nickname ?? "";
   const fileInput = useRef<HTMLInputElement>(null);
   const edited = useRef(false);
   const dialogRef = useDialog(onClose);
@@ -67,7 +85,65 @@ export default function Profile({
     setConfirmRemove(false);
   };
 
+  /** Runs one online action at a time and says so when it fails. */
+  const online = async (action: () => Promise<void>, failed: string) => {
+    setBusy(true);
+    setMessage("");
+    try {
+      await action();
+    } catch (error) {
+      console.warn("Online action failed", error);
+      setMessage(failed);
+    }
+    setBusy(false);
+  };
+
+  const signIn = () =>
+    online(async () => (await import("../online/account")).signIn(), "Could not sign in. Check your internet, allow pop-ups, and try again.");
+
+  const signInStarted = useRef(false);
+  useEffect(() => {
+    if (!signInNow || signInStarted.current) return;
+    signInStarted.current = true;
+    signIn();
+  }, []);
+
+  const signOut = () =>
+    online(async () => {
+      await (await import("../online/account")).signOutUser();
+      setTypedNickname(null);
+    }, "Could not sign out. Try again.");
+
+  const deleteOnline = () =>
+    online(async () => {
+      const everything = await (await import("../online/account")).deleteOnlineData();
+      setTypedNickname(null);
+      setConfirmDelete(false);
+      setMessage(
+        everything
+          ? "Your online data is deleted."
+          : "Your scores and nickname are deleted. To remove your sign-in record too, sign in and delete once more.",
+      );
+    }, "Could not delete your online data. Check your internet and try again.");
+
   const save = () => {
+    if (!account || (!account.nickname && !nickname.trim())) {
+      saveOnDevice();
+      return;
+    }
+    const cleaned = cleanNickname(nickname);
+    if (!cleaned) {
+      setMessage(`A nickname needs ${NICKNAME_MIN} to ${NICKNAME_MAX} characters.`);
+      return;
+    }
+    setSaving(true);
+    online(async () => {
+      await (await import("../online/account")).saveProfile(cleaned, onlineMemeId(profile.favouriteMemeId));
+      saveOnDevice();
+    }, "Could not save your nickname online. Check your internet and try again.").then(() => setSaving(false));
+  };
+
+  const saveOnDevice = () => {
     const next: ProfileData = { ...profile };
     if (!next.name?.trim()) delete next.name;
     else next.name = next.name.trim();
@@ -87,6 +163,55 @@ export default function Profile({
     }
   };
 
+  // First in the card until the player has joined, last after that.
+  const leaderboard = (
+    <section className="settings-group">
+      <h3>Leaderboard</h3>
+      {account ? (
+        <>
+          <label className="profile-field">
+            Nickname
+            <input
+              value={nickname}
+              maxLength={NICKNAME_MAX}
+              placeholder="Shown to other players"
+              onChange={(e) => setTypedNickname(e.target.value)}
+            />
+          </label>
+          {account.known && !account.nickname && <p className="muted">Pick a nickname and press Save to join.</p>}
+          {confirmDelete ? (
+            <div className="settings-confirm">
+              <span>Delete your nickname and every online score?</span>
+              <button className="text-button" data-sound="drop" onClick={() => setConfirmDelete(false)} disabled={busy}>
+                Cancel
+              </button>
+              <button className="pill-button pill-button--danger" data-sound="drop" onClick={deleteOnline} disabled={busy}>
+                {busy ? "Deleting…" : "Delete"}
+              </button>
+            </div>
+          ) : (
+            <div className="settings-row">
+              <button className="pill-button" data-sound="drop" onClick={signOut} disabled={busy}>
+                Sign out
+              </button>
+              <button className="pill-button pill-button--danger" data-sound="drop" onClick={() => setConfirmDelete(true)} disabled={busy}>
+                Delete my online data
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <button className="pill-button" onClick={signIn} disabled={busy}>
+          {busy ? "Signing in…" : "Sign in with Google"}
+        </button>
+      )}
+      <p className="muted">
+        Other players only see your nickname, a built-in favourite meme and your focus times. Your photo, your own memes and your camera video stay on this device.
+      </p>
+      {message && <p role="status">{message}</p>}
+    </section>
+  );
+
   const favourite = memes.find((meme) => meme.id === profile.favouriteMemeId) ?? null;
 
   return (
@@ -101,6 +226,8 @@ export default function Profile({
     >
       <div className="settings" data-phase={phase} ref={dialogRef} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="profile-title">
         <h2 id="profile-title">Profile</h2>
+
+        {!account?.nickname && leaderboard}
 
         <div className="profile-hero">
           <div className="profile-photo-wrap">
@@ -175,9 +302,26 @@ export default function Profile({
           </div>
         </div>
 
+        <dl className="stats">
+          <div>
+            <dt>Rank this week</dt>
+            <dd>{progress ? progress.rank : "—"}</dd>
+          </div>
+          <div>
+            <dt>Streak</dt>
+            <dd>{progress ? progress.streak : "—"}</dd>
+          </div>
+          <div style={{ gridColumn: "1 / -1" }}>
+            <dt>Total focused time</dt>
+            <dd>{progress ? formatDuration(progress.totalFocusedMs) : "—"}</dd>
+          </div>
+        </dl>
+
+        {account?.nickname && leaderboard}
+
         <div className="profile-actions">
-          <button className="pill-button pill-button--primary" onClick={save}>
-            Save
+          <button className="pill-button pill-button--primary" onClick={save} disabled={busy}>
+            {saving ? "Saving…" : "Save"}
           </button>
           <button className="pill-button" data-sound="drop" onClick={onClose}>
             Cancel
