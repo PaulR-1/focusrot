@@ -1,11 +1,9 @@
-import { doc, runTransaction, serverTimestamp } from "firebase/firestore";
+import { runTransaction, serverTimestamp } from "firebase/firestore";
 import { weekNumber } from "../game/progress";
 import { deleteSetting, getSetting, setSetting } from "../storage/focusDb";
 import { auth, db } from "./config";
 import { addPending, subtractSent, type PendingScore } from "./scoreMath";
-
-export const playerDoc = (uid: string) => doc(db, "players", uid);
-export const scoreDoc = (uid: string, week: number) => doc(db, "weeks", String(week), "scores", uid);
+import { playerDoc, scoreDoc } from "./scoreRecords";
 
 /** One upload at a time, across tabs too, so no session is sent twice. */
 export function withSendLock<T>(work: () => Promise<T>): Promise<T> {

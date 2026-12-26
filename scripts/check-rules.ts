@@ -1,6 +1,6 @@
 // Runs against the local test database: npm run check:rules. It never touches the real project.
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { collection, deleteDoc, doc, getCountFromServer, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch, type Firestore } from "firebase/firestore";
+import { collection, deleteDoc, doc, getCountFromServer, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch, type Firestore } from "firebase/firestore";
 import { weekNumber } from "../src/game/progress.ts";
 import { SAMPLE_MEMES } from "../src/memes.ts";
 
@@ -73,6 +73,10 @@ for (const id of [...SAMPLE_MEMES.map((meme) => meme.id), null]) {
 await seed();
 await check("a signed-in player can read the board", assertSucceeds(getDocs(collection(ben, "weeks", String(week), "scores"))));
 await check("a signed-in player can count players", assertSucceeds(getCountFromServer(collection(ben, "weeks", String(week), "scores"))));
+const board = (db: Firestore) => collection(db, "weeks", String(week), "scores");
+await check("the board can be read best first", assertSucceeds(getDocs(query(board(ben), orderBy("focusedSec", "desc"), limit(30)))));
+await check("players in one range can be counted", assertSucceeds(getCountFromServer(query(board(ben), where("focusedSec", ">=", 0), where("focusedSec", "<", 900)))));
+await check("a signed-out visitor cannot count players", assertFails(getCountFromServer(board(guest))));
 await check("a signed-out visitor cannot read the board", assertFails(getDocs(collection(guest, "weeks", String(week), "scores"))));
 await check("a signed-out visitor cannot read a player", assertFails(getDoc(player(guest))));
 
