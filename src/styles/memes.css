@@ -39,9 +39,9 @@
 }
 
 /* Every meme sits in a pupil. The chosen one gets the iris around it. */
+.meme-add-mark,
 .meme-choice img,
-.meme-choice video,
-.meme-add-mark {
+.meme-choice video {
   width: min(100%, 128px);
   aspect-ratio: 1;
   border: 8px solid var(--surface);

@@ -90,8 +90,8 @@
   object-position: 50% 10%;
 }
 
-.meme-bubbles,
-.meme-flash {
+.meme-flash,
+.meme-bubbles {
   position: absolute;
   inset: 0;
 }
