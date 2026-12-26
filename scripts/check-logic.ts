@@ -2,7 +2,7 @@ import { elapsedMs, endClock, formatDuration, pauseClock, resumeClock, sessionLe
 import { memeIsTooLong } from "../src/memes.ts";
 import { nextPresence } from "../src/screens/usePresence.ts";
 import { clampTrim } from "../src/trimMedia.ts";
-import { handInFaceBox, holdLock, shouldersNearLock, type FaceBox, type FaceSpot } from "../src/tracking/faceLock.ts";
+import { handInFaceBox, NO_LOCK, shouldersNearLock, stepLock, type FaceBox, type FaceLock, type FaceSpot } from "../src/tracking/faceLock.ts";
 import { angleFromStored, anglesFromStored, focusState, gazeYaw, SAFE_COLORS, showMeme, START_FOCUS, stepFocus, type Angle, type Focus, type FocusReading } from "../src/tracking/focusState.ts";
 
 const safe = { yaw: 0, pitch: -10 };
@@ -161,15 +161,31 @@ const seated: FaceSpot = { x: 0.5, y: 0.4, size: 0.2 };
 const visitor: FaceSpot = { x: 0.85, y: 0.4, size: 0.18 };
 const larger: FaceSpot = { x: 0.2, y: 0.3, size: 0.3 };
 const smaller: FaceSpot = { x: 0.7, y: 0.3, size: 0.1 };
-const firstLock = holdLock(null, [smaller, larger]);
-check("the larger face wins when there is no lock", firstLock.chosen === larger && firstLock.lock === larger);
+const following = stepLock(NO_LOCK, [seated], FRAME, true).lock;
+function follow(start: FaceLock, faces: FaceSpot[], seconds: number) {
+  let step = { lock: start, chosen: null as FaceSpot | null };
+  for (let t = 0; t < seconds; t += FRAME) step = stepLock(step.lock, faces, FRAME);
+  return step;
+}
+check("the larger face is used before calibration", stepLock(NO_LOCK, [smaller, larger], FRAME).chosen === larger);
+check("calibration follows the largest face then, not an earlier one", stepLock(follow(NO_LOCK, [seated, larger], 1).lock, [seated], FRAME, true).chosen === seated);
+check("calibration keeps waiting when no face is in view", stepLock(NO_LOCK, [], FRAME, true).chosen === null);
 const nearby: FaceSpot = { x: 0.55, y: 0.42, size: 0.2 };
-const stayed = holdLock(seated, [visitor, nearby]);
-check("a nearby face keeps the lock", stayed.chosen === nearby && stayed.lock === nearby);
-const rejected = holdLock(seated, [visitor]);
-check("a far face is rejected and the lock does not move", rejected.chosen === null && rejected.lock === seated);
-const returned = holdLock(rejected.lock, [nearby]);
-check("a return near the old spot is accepted again", returned.chosen === nearby && returned.lock === nearby);
+check("a nearby face keeps the lock", stepLock(following, [visitor, nearby], FRAME).chosen === nearby);
+check("someone in the background is ignored while you are there", follow(following, [seated, smaller], 5).chosen === seated);
+const strangerOnly = stepLock(following, [visitor], FRAME);
+check("a far face is not followed right away", strangerOnly.chosen === null && strangerOnly.lock.spot === seated);
+check("a return near the old spot is accepted at once", stepLock(strangerOnly.lock, [nearby], FRAME).chosen === nearby);
+const gone = follow(following, [], 3).lock;
+const movedOver: FaceSpot = { x: 0.86, y: 0.4, size: 0.21 };
+check("coming back in a different spot is found again", stepLock(gone, [movedOver], FRAME).chosen === movedOver);
+const passerBy: FaceSpot = { x: 0.5, y: 0.35, size: 0.08 };
+check("a small background face in your spot is never followed", follow(following, [passerBy], 5).chosen === null);
+const muchCloser: FaceSpot = { x: 0.5, y: 0.4, size: 0.5 };
+check("recalibrating finds you again at a very different distance", follow(following, [muchCloser], 3).chosen === null && stepLock(NO_LOCK, [muchCloser], FRAME).chosen === muchCloser);
+let leaning = following;
+for (let k = 0; k <= 30; k++) leaning = stepLock(leaning, [{ x: 0.5, y: 0.4, size: 0.2 + k * 0.008 }], FRAME).lock;
+check("leaning in close keeps following you", leaning.lostSeconds === 0 && leaning.spot!.size > 0.4);
 check("shoulders under the lock still count as the seated person", shouldersNearLock({ x: 0.5, y: 0.7 }, seated));
 check("shoulders across the frame do not count", !shouldersNearLock({ x: 0.95, y: 0.9 }, seated));
 const faceBox: FaceBox = { x: 0.5, y: 0.4, size: 0.2 };
