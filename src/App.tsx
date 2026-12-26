@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { finishDrift, START_LOG, stepDrift, type DriftLog } from "./game/timeline";
 import { isCustomMeme, memeById, reviveMeme, SAMPLE_MEMES, storedMeme, type Meme } from "./memes";
 import Calibration from "./screens/Calibration";
+import DemoStage from "./screens/DemoStage";
 import FaceSquare from "./screens/FaceSquare";
 import Home from "./screens/Home";
 import Pause from "./screens/Pause";
@@ -16,6 +17,7 @@ import type { Account } from "./online/account";
 import type { ProfileData } from "./screens/Profile";
 import type { Reading } from "./tracking/faceTracking";
 import { anglesFromStored, restartFocus, SAFE_COLORS, START_FOCUS, stepFocus, type Angle, type Focus, type Rgb } from "./tracking/focusState";
+import { useDemoGaze } from "./tracking/demoGaze";
 import { useTracking } from "./tracking/useTracking";
 import { playClick, playDrop, setAmbientVolume, setMemeVolume } from "./uiSound";
 
@@ -43,6 +45,8 @@ const CAMERA_PHASES: Phase[] = [
 export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [phase, setPhase] = useState<Phase>("home");
+  /** A run without the camera, where the mouse is the gaze. Never saved. */
+  const [demo, setDemo] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsPresence = usePresence(settingsOpen);
   const [sessionsEpoch, setSessionsEpoch] = useState(0);
@@ -63,6 +67,7 @@ export default function App() {
   const focusRef = useRef<Focus>(START_FOCUS);
   const driftRef = useRef<DriftLog>(START_LOG);
   const clockRef = useRef<Clock | null>(null);
+  const [lengthMs, setLengthMs] = useState(0);
   /** Null when signed out, undefined until Firebase has said which. */
   const [account, setAccount] = useState<Account | null>();
   const accountRef = useRef<Account | null>(undefined);
@@ -163,6 +168,7 @@ export default function App() {
   };
 
   const onReading = useCallback((reading: Reading, seconds: number) => {
+    if (clockRef.current) setLengthMs(sessionLengthMs(clockRef.current, Date.now()));
     if (!trackingFocusRef.current || safeRef.current.length === 0) return;
     const before = focusRef.current;
     const next = stepFocus(before, reading, safeRef.current, seconds);
@@ -171,8 +177,11 @@ export default function App() {
     setFocus(next);
   }, []);
 
-  const cameraOn = CAMERA_PHASES.includes(phase);
+  const watching = CAMERA_PHASES.includes(phase);
+  const cameraOn = watching && !demo;
   const { status, reading, pickFace, releaseFace } = useTracking(videoRef, cameraOn, onReading);
+
+  useDemoGaze(watching && demo, onReading);
 
   const onCapturing = (index: number) => {
     setCaptureIndex(index);
@@ -187,11 +196,25 @@ export default function App() {
     setSetting("calibration", next);
   };
 
-  const onCalibrated = (safes: Angle[]) => {
-    saveAngles(safes);
+  const resetSession = () => {
     focusRef.current = START_FOCUS;
     driftRef.current = START_LOG;
+    clockRef.current = null;
+    setLengthMs(0);
     setFocus(START_FOCUS);
+  };
+
+  /** The safe angle is only held in memory, so the saved ones stay as they are. */
+  const startDemo = () => {
+    safeRef.current = [{ yaw: 0, pitch: 0 }];
+    resetSession();
+    setDemo(true);
+    setPhase("starting");
+  };
+
+  const onCalibrated = (safes: Angle[]) => {
+    saveAngles(safes);
+    resetSession();
     setCaptureIndex(0);
     setPhase("starting");
   };
@@ -262,16 +285,24 @@ export default function App() {
       ...finishDrift(driftRef.current),
     };
     setStats(finished);
-    // Storage can fail (e.g. private mode). The stats still show, and Finish still returns home.
-    addSession({ ...finished, finishedAt: now }).catch(() => {});
-    const player = accountRef.current?.uid;
-    if (player) import("./online/scores").then(({ addScore }) => addScore(player, focusedMs, trackedMs)).catch(() => {});
+    if (!demo) {
+      // Storage can fail (e.g. private mode). The stats still show, and Finish still returns home.
+      addSession({ ...finished, finishedAt: now }).catch(() => {});
+      const player = accountRef.current?.uid;
+      if (player) import("./online/scores").then(({ addScore }) => addScore(player, focusedMs, trackedMs)).catch(() => {});
+    }
     setPhase("ending");
   };
 
   const onEnded = useCallback(() => setPhase("results"), []);
 
-  const finish = () => setPhase("home");
+  const finish = () => {
+    if (demo) {
+      safeRef.current = savedAngles;
+      setDemo(false);
+    }
+    setPhase("home");
+  };
 
   const openPastSession = (session: PastSession) => {
     setStats(session);
@@ -287,6 +318,7 @@ export default function App() {
 
   return (
     <div className="app">
+      {watching && demo && <DemoStage />}
       {cameraOn && <video ref={videoRef} className="camera" playsInline muted />}
       {cameraOn && reading?.faceBox && (
         <FaceSquare videoRef={videoRef} box={reading.faceBox} color={faceColor()} />
@@ -295,10 +327,11 @@ export default function App() {
       {phase === "home" && (
         <Home
           onStart={() => {
+            resetSession();
             setCaptureIndex(0);
             setPhase("calibrating");
           }}
-          onStartDemo={() => {}}
+          onStartDemo={startDemo}
           memes={memes}
           chosenMemeId={chosenMemeId}
           onChooseMeme={chooseMeme}
@@ -346,8 +379,8 @@ export default function App() {
           focus={focus}
           meme={memeById(chosenMemeId, memes)}
           paused={phase === "paused"}
-          demo={false}
-          lengthMs={0}
+          demo={demo}
+          lengthMs={lengthMs}
           onPause={pause}
           onPlay={play}
           onStop={stop}
@@ -356,13 +389,13 @@ export default function App() {
       )}
       {phase === "paused" && <Pause />}
       {phase === "ending" && <TitleCard text="Session End" ending onDone={onEnded} />}
-      {phase === "results" && stats && <Results stats={stats} demo={false} onFinish={finish} />}
+      {phase === "results" && stats && <Results stats={stats} demo={demo} onFinish={finish} />}
 
       {settingsPresence.mounted && (
         <Settings
           hasCalibration={savedAngles.length > 0}
           angleCount={savedAngles.length}
-          showRecalibrate={phase === "running" || phase === "paused"}
+          showRecalibrate={(phase === "running" || phase === "paused") && !demo}
           memeVolume={memeVolume}
           ambientVolume={ambientVolume}
           onMemeVolume={(value) => {

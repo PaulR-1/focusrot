@@ -19,6 +19,7 @@
 .drift-part {
   position: absolute;
   inset-block: 0;
+  left: min(var(--at), 100% - 5px);
   min-width: 5px;
   border-inline: 1px solid var(--bg);
 }
@@ -63,4 +64,38 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
+}
+
+.demo-stage {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+
+/* The middle half each way, the same area `demoReading` maps inside the gaze limits. */
+.demo-box {
+  position: absolute;
+  inset: 25%;
+  border: 4px dashed var(--ink);
+  border-radius: var(--radius);
+}
+
+/* Above the meme, so a demo always says it is one. */
+.demo-label {
+  position: absolute;
+  top: 12.5%;
+  left: 50%;
+  z-index: 9;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 60%;
+  margin: 0;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-align: center;
 }
