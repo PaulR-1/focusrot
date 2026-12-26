@@ -14,7 +14,7 @@ export type PastSession = {
   trackedMs?: number;
 };
 
-export type SettingKey = "chosenMemeId" | "calibration" | "profile" | "customMemes" | "memeVolume" | "ambientVolume" | "dailyGoalMinutes";
+export type SettingKey = "chosenMemeId" | "calibration" | "profile" | "customMemes" | "memeVolume" | "ambientVolume" | "dailyGoalMinutes" | "pendingScore";
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 

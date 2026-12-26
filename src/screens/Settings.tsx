@@ -213,7 +213,7 @@ export default function Settings({
             </div>
           ) : (
             <div className="settings-confirm">
-              <span>Delete every past session? Your XP, level, rank and streak go with them.</span>
+              <span>Delete every past session? Your XP, level, rank and streak on this device go with them. An online score stays until you delete it in Profile.</span>
               <button className="text-button" data-sound="drop" onClick={() => setConfirm(null)} disabled={clearing}>
                 Cancel
               </button>

@@ -1,7 +1,8 @@
-import { focusRate, goalFromStored, isCleanRun, levelFor, rankFor, streakDays, summarize, weekNumber, xpFor } from "../src/game/progress.ts";
+import { focusRate, goalFromStored, isCleanRun, levelFor, rankFor, streakDays, summarize, weekNumber, withOnline, xpFor } from "../src/game/progress.ts";
 import { elapsedMs, endClock, formatDuration, pauseClock, resumeClock, sessionLengthMs, startClock } from "../src/sessionClock.ts";
 import { memeIsTooLong } from "../src/memes.ts";
 import { nextPresence } from "../src/screens/usePresence.ts";
+import { addPending, cleanNickname, onlineMemeId, subtractSent } from "../src/online/scoreMath.ts";
 import type { PastSession } from "../src/storage/focusDb.ts";
 import { clampTrim } from "../src/trimMedia.ts";
 import { handInFaceBox, NO_LOCK, shouldersNearLock, stepLock, type FaceBox, type FaceLock, type FaceSpot } from "../src/tracking/faceLock.ts";
@@ -284,6 +285,26 @@ check("today, this week and all time add up separately", mixed.todayFocusedMs ==
 check("XP comes from the total, so leftover seconds are kept", mixed.xp === 123, `${mixed.xp}`);
 check("last week's time does not lift this week's rank", mixed.rank === "Bronze" && summarize([played(noon, 2 * HOUR)], noon).rank === "Silver");
 check("a player with no sessions starts at level 1", summarize([], noon).level === 1 && summarize([], noon).streak === 0);
+
+const waiting = addPending(null, "ana", 90_999, 120_500);
+check("a waiting score rounds down to whole seconds", waiting.uid === "ana" && waiting.focusedSec === 90 && waiting.trackedSec === 120);
+const waitingMore = addPending(waiting, "ana", 10_000, 20_000);
+check("a waiting score adds up for the same player", waitingMore.focusedSec === 100 && waitingMore.trackedSec === 140);
+const otherPlayer = addPending(waiting, "ben", 10_000, 20_000);
+check("a different player starts a fresh score", otherPlayer.uid === "ben" && otherPlayer.focusedSec === 10 && otherPlayer.trackedSec === 20);
+const during = subtractSent(waitingMore, waiting);
+check("a session finished during an upload keeps waiting", during?.focusedSec === 10 && during.trackedSec === 20);
+check("nothing waits after everything is sent", subtractSent(waiting, waiting) === null && subtractSent(otherPlayer, waiting) === otherPlayer);
+check("a nickname is trimmed and 3 to 20 characters", cleanNickname("  Ana  ") === "Ana" && cleanNickname("a".repeat(20)) !== null);
+check("a nickname that is too short, long or blank is refused", cleanNickname("Al") === null && cleanNickname("a".repeat(21)) === null && cleanNickname("      ") === null);
+check("only built-in memes go online", onlineMemeId("dust-baby") === "dust-baby" && onlineMemeId("custom-1") === null && onlineMemeId() === null);
+
+const local = summarize([played(noon, 2 * HOUR)], noon);
+const ahead = withOnline(local, { totalFocusedSec: 36_000, weekFocusedSec: 18_000 });
+check("a higher online score lifts XP and rank", ahead.xp === 600 && ahead.level === levelFor(600) && ahead.rank === "Gold");
+check("the streak and today stay on the device", ahead.streak === local.streak && ahead.todayFocusedMs === local.todayFocusedMs);
+const behind = withOnline(local, { totalFocusedSec: 60, weekFocusedSec: 60 });
+check("signing in never lowers XP or rank", behind.xp === local.xp && behind.rank === "Silver" && withOnline(local, null).xp === local.xp);
 
 if (failures) throw new Error(`${failures} check(s) failed`);
 console.log("\nAll checks passed");
